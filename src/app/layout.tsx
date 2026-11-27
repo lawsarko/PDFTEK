@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { NavTop } from "@/components/nav-top";
 import Script from "next/script";
 import "./globals.css";
 import "./site.css";
@@ -123,6 +124,7 @@ ${TAG_IDS.map((id) => `gtag('config', '${id}');`).join("\n")}`}
               {translating}
             </div>
           )}
+          <NavTop />
           <ToastProvider>
             {children}
             <PaywallHost />
