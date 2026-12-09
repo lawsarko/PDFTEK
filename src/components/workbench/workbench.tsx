@@ -225,8 +225,8 @@ export function Workbench({ wid }: { wid: string }) {
             <button className={section === "documents" ? "on" : ""} onClick={() => setSection("documents")}>
               <span className="wb-pill"><I.folder size={20} /></span>Files
             </button>
-            <button className="big" onClick={() => setUploadOpen("scan")}>
-              <span className="wb-pill"><I.camera size={24} /></span>Scan
+            <button className="big" onClick={() => setUploadOpen("upload")}>
+              <span className="wb-pill"><I.upload size={24} /></span>Upload
             </button>
             <Link href={`/app/${wid}/clients`}>
               <span className="wb-pill"><I.users size={20} /></span>Clients

@@ -87,8 +87,8 @@ export const GUIDES: HelpGuide[] = [
     summary: "Everything works on a phone: scan with the camera, open tools from a sheet and ask the AI full screen.",
     plan: "Free",
     steps: [
-      { title: "Home on your phone", text: "Search sits at the top, with six quick starts and your recent documents below. The bar at the bottom has Home, Files, Scan, Clients and Account.", shot: "phone-home" },
-      { title: "Scan", text: "Tap the big Scan button to photograph paper documents. pdftek finds the edges, straightens the page and saves a clean PDF.", shot: "phone-scan" },
+      { title: "Home on your phone", text: "Search sits at the top, with six quick starts and your recent documents below. The bar at the bottom has Home, Files, Upload, Clients and Account.", shot: "phone-home" },
+      { title: "Scan", text: "Tap the big Upload button, then Scan with camera, to photograph paper documents. pdftek finds the edges, straightens the page and saves a clean PDF.", shot: "phone-scan" },
       { title: "Tools for the open document", text: "Open a document and tap Tools. The sheet shows the most used tools; tap All tools for everything.", shot: "phone-tools" },
       { title: "Ask AI", text: "Tap Ask AI for answers about the document. Tap a page reference in an answer to jump straight to that page.", shot: "phone-ai" },
     ],
@@ -131,7 +131,7 @@ export const GUIDES: HelpGuide[] = [
     summary: "Use your phone or laptop camera to make a clean, straight, searchable PDF.",
     plan: "Free",
     steps: [
-      { title: "Open the scanner", text: "Click Scan on Home, choose Scan with camera in the New menu, or tap the Scan button on your phone.", shot: "scan-open" },
+      { title: "Open the scanner", text: "Click Scan on Home, choose Scan with camera in the New menu, or tap Upload on your phone and choose Scan with camera.", shot: "scan-open" },
       { title: "Capture pages", text: "Hold the page in view and take a photo. pdftek detects the edges and straightens it; add as many pages as you need.", shot: "scan-modal" },
       { title: "Save and make it searchable", text: "Save the scan as a PDF. Run OCR on it so you can search and copy its text.", shot: "scan-ocr" },
     ],
