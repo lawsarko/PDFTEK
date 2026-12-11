@@ -24,7 +24,7 @@ export type Tier = "guest" | "free" | "pass" | "pro" | "team" | "admin";
 
 export { TRIAL_DAYS, TRIAL_CREDITS } from "./plans";
 export { FREE_LIMITS, PAID_LIMITS, PRO_SEATS, EXTRA_TASK_CREDITS, AI_MIN_CREDITS, PRODUCTS, type ProductId } from "./plans";
-import { FREE_LIMITS, PAID_LIMITS, PRO_SEATS, EXTRA_TASK_CREDITS, AI_MIN_CREDITS, PRODUCTS, TRIAL_CREDITS, type ProductId, type Entitlements } from "./plans";
+import { FREE_LIMITS, FREE_MONTHLY, PAID_LIMITS, PRO_SEATS, EXTRA_TASK_CREDITS, AI_MIN_CREDITS, PRODUCTS, TRIAL_CREDITS, type ProductId, type Entitlements } from "./plans";
 export type { Entitlements };
 /** 1 credit buys this many dollars of AI usage at the API's list price (≈1.8× markup at pack prices). */
 const USD_PER_CREDIT = 1 / 150;
@@ -111,7 +111,60 @@ export function entitlements(ctx: Ctx, req?: Request): Entitlements {
     purchaseEmail: ctx.user.is_guest ? guestPurchaseEmail(ctx.workspace.id) : null,
     trialEndsAt: ws.plan !== "free" && ws.trial_ends_at && ws.trial_ends_at > now() ? ws.trial_ends_at : null,
     trialAvailable: canStartTrial(ctx.user.id, ctx.workspace.id),
+    freeMonthly: tier === "free" ? freeMonthly(ctx) : null,
   };
+}
+
+// ---------- free accounts' monthly taste of Pro ----------
+
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+const freeUses = (workspaceId: string, feature: "edit" | "send") =>
+  all<{ ref: string }>("SELECT ref FROM free_monthly_uses WHERE workspace_id = ? AND feature = ? AND month = ?", workspaceId, feature, thisMonth()).map((r) => r.ref);
+const mustVerify = (ctx: Ctx) => !ctx.user.email_verified && mailConfigured();
+
+function freeMonthly(ctx: Ctx) {
+  const edited = freeUses(ctx.workspace.id, "edit");
+  return {
+    edits: Math.max(0, FREE_MONTHLY.edits - edited.length),
+    sends: Math.max(0, FREE_MONTHLY.sends - freeUses(ctx.workspace.id, "send").length),
+    editedDocs: edited,
+    verifyToSend: mustVerify(ctx),
+  };
+}
+
+/**
+ * Editing a document: included in paid plans; free accounts can edit a few documents a month
+ * (saving the same document again doesn't count twice).
+ */
+export function requireEdit(ctx: Ctx, documentId: string) {
+  if (entitlements(ctx).membership) return;
+  if (tierOf(ctx) !== "free") requireMembership(ctx, "Editing");
+  const edited = freeUses(ctx.workspace.id, "edit");
+  if (edited.includes(documentId)) return;
+  if (edited.length >= FREE_MONTHLY.edits) {
+    throw new HttpError(402, `You've edited ${FREE_MONTHLY.edits} documents this month on the free plan. Edit as many as you like with a Day Pass ($1.99 for 24 hours) or pdftek Pro.`, "membership_required");
+  }
+  insert("free_monthly_uses", { workspace_id: ctx.workspace.id, feature: "edit", month: thisMonth(), ref: documentId, created_at: now() });
+}
+
+/**
+ * Sending for e-signature: included in paid plans; free accounts with a verified email can send a
+ * few requests a month, to a few people each. Call `record` once the request is created.
+ */
+export function requireSend(ctx: Ctx, signers: number): { record: (requestId: string) => void } {
+  const none = { record: () => {} };
+  if (entitlements(ctx).membership) return none;
+  if (tierOf(ctx) !== "free") requireMembership(ctx, "E-signatures");
+  if (mustVerify(ctx)) {
+    throw new HttpError(402, `Verify your email to send ${FREE_MONTHLY.sends} documents a month for e-signature free: open the link we sent to ${ctx.user.email} (you can resend it from the banner at the top). Or send without limits with a Day Pass or pdftek Pro.`, "membership_required");
+  }
+  if (freeUses(ctx.workspace.id, "send").length >= FREE_MONTHLY.sends) {
+    throw new HttpError(402, `You've sent ${FREE_MONTHLY.sends} documents for signature this month on the free plan. Send as many as you like with a Day Pass ($1.99 for 24 hours) or pdftek Pro.`, "membership_required");
+  }
+  if (signers > FREE_MONTHLY.signersPerSend) {
+    throw new HttpError(402, `On the free plan a document can go to up to ${FREE_MONTHLY.signersPerSend} signers. Send to more with a Day Pass or pdftek Pro.`, "membership_required");
+  }
+  return { record: (requestId) => insert("free_monthly_uses", { workspace_id: ctx.workspace.id, feature: "send", month: thisMonth(), ref: requestId, created_at: now() }) };
 }
 
 const totalCredits = (e: Entitlements) => e.credits + e.allowance;
@@ -200,11 +253,11 @@ export function assertSeatFree(workspaceId: string, inviter: Ctx["user"]) {
 }
 
 export function assertFileSize(ctx: Ctx, bytes: number, name?: string) {
-  const { maxFileMb, membership } = entitlements(ctx);
+  const { maxFileMb, membership, tier } = entitlements(ctx);
   if (bytes <= maxFileMb * 1024 * 1024) return;
   throw new HttpError(
     402,
-    `${name ? `${name} is` : "This file is"} larger than ${maxFileMb} MB.${membership ? "" : " Free files can be up to 20 MB; a Day Pass or Pro allows up to 100 MB."}`,
+    `${name ? `${name} is` : "This file is"} larger than ${maxFileMb} MB.${membership ? "" : tier === "guest" ? ` Without an account files can be up to ${FREE_LIMITS.guest.maxFileMb} MB, ${FREE_LIMITS.free.maxFileMb} MB with a free account, and 100 MB with a Day Pass or Pro.` : ` Free files can be up to ${FREE_LIMITS.free.maxFileMb} MB; a Day Pass or Pro allows up to 100 MB.`}`,
     membership ? "too_large" : "file_too_large",
   );
 }

@@ -22,7 +22,7 @@ export type SeoTool = {
   access: Access;
 };
 
-const FREE_NOTE = `Free without an account: ${FREE_LIMITS.guest.tasksPerDay} tasks a day (${FREE_LIMITS.free.tasksPerDay} with a free account), files up to ${FREE_LIMITS.free.maxFileMb} MB.`;
+const FREE_NOTE = `Free without an account: ${FREE_LIMITS.guest.tasksPerDay} tasks a day (${FREE_LIMITS.free.tasksPerDay} with a free account), files up to ${FREE_LIMITS.guest.maxFileMb} MB (${FREE_LIMITS.free.maxFileMb} MB with a free account).`;
 const MEMBER_NOTE = `Included with a ${usd(PRODUCTS.pass.cents)} Day Pass (24 hours, no subscription), Pro at ${usd(PRODUCTS.pro_month.cents)}/month, or Team for your whole team.`;
 const AI_NOTE = `Uses AI credits: 250 credits cost ${usd(PRODUCTS.credits_250.cents)} and never expire, and Pro includes 400 a month.`;
 
@@ -351,7 +351,7 @@ export const SEO_TOOLS: SeoTool[] = [
     benefits: ["Accurate layout with a full office engine", "Fonts, tables, headers and footers kept", "Also converts RTF and ODT files", "No watermark"],
     faq: [
       ["Will my fonts and layout change?", "PDFTEK converts with a full office engine, so layout, tables and spacing are kept. Rare custom fonts are replaced by a close match if they aren't embedded in the file."],
-      ["Can I convert several Word files at once?", `Yes, up to ${FREE_LIMITS.free.maxFiles} files at a time for free, and up to 50 with a Day Pass or Pro.`],
+      ["Can I convert several Word files at once?", `Yes, up to ${FREE_LIMITS.guest.maxFiles} files at a time for free (${FREE_LIMITS.free.maxFiles} with a free account), and up to 50 with a Day Pass or Pro.`],
       freeFaq,
       cloudFaq,
       privacyFaq,
@@ -484,7 +484,7 @@ export const SEO_TOOLS: SeoTool[] = [
     ],
     benefits: ["Combine any number of PDFs", "Keep pages in the order you choose", "No watermark, no sign-up", "Reorder or remove pages afterwards"],
     faq: [
-      ["How many PDFs can I merge?", `Up to ${FREE_LIMITS.free.maxFiles} files at a time for free (${FREE_LIMITS.free.maxFileMb} MB each). A Day Pass or Pro raises that to 50 files of 100 MB.`],
+      ["How many PDFs can I merge?", `Up to ${FREE_LIMITS.guest.maxFiles} files at a time for free (${FREE_LIMITS.guest.maxFileMb} MB each), or ${FREE_LIMITS.free.maxFiles} files of ${FREE_LIMITS.free.maxFileMb} MB with a free account. A Day Pass or Pro raises that to 50 files of 100 MB.`],
       ["Can I merge Word files and images too?", "Yes. Convert them to PDF first (also free), then merge."],
       freeFaq,
       cloudFaq,

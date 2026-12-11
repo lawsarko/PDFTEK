@@ -180,7 +180,7 @@ export function WorkflowPanel() {
         <div className="row between">
           <span className="eyebrow">Signatures — this document</span>
           {active && (
-            <Link className="btn btn-sm" href={`/app/${wid}/send/${active.id}`} onClick={(e) => !requirePro("E-signatures") && e.preventDefault()}>
+            <Link className="btn btn-sm" href={`/app/${wid}/send/${active.id}`} onClick={(e) => !requirePro("E-signatures", { kind: "send" }) && e.preventDefault()}>
               <I.plus size={12} /> Request
             </Link>
           )}

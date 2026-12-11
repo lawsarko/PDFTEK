@@ -331,6 +331,16 @@ CREATE TABLE IF NOT EXISTS form_free_uses (
   PRIMARY KEY (workspace_id, month)
 );
 
+-- Free accounts' monthly taste of Pro: documents edited ("edit") and e-signature requests sent ("send").
+CREATE TABLE IF NOT EXISTS free_monthly_uses (
+  workspace_id TEXT NOT NULL,
+  feature TEXT NOT NULL,
+  month TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (workspace_id, feature, month, ref)
+);
+
 -- Statements & invoices to Excel: AI results per document version (re-downloads are free).
 CREATE TABLE IF NOT EXISTS fin_extractions (
   document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,

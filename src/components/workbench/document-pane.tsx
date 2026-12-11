@@ -31,7 +31,7 @@ import { SaveToCloudModal } from "../cloud";
 import { ConvertToPdfModal } from "../convert-to-pdf";
 
 export function DocumentPane() {
-  const { active, info, docs, showUpload, queueAction, flash, upsertDoc, requirePro, wid, openDoc, aiOpen, openAI, closeAI, jump, reloadDocs } = useWB();
+  const { active, info, docs, showUpload, queueAction, flash, upsertDoc, requirePro, wid, openDoc, aiOpen, openAI, closeAI, jump, reloadDocs, reloadInfo } = useWB();
   const toast = useToast();
   const [scale, setScale] = useState(1.25);
   const [page, setPage] = useState(1);
@@ -174,7 +174,7 @@ export function DocumentPane() {
 
   const startEdit = (tool: EditorTool) => {
     if (lockedByOther) return toast(`${active?.checkedOutBy?.name} has the edit lock. You can edit once it's checked in or handed to you.`, "info");
-    if (requirePro("Edit PDF")) setEditing(tool);
+    if (requirePro("Edit PDF", { kind: "edit", documentId: active?.id })) setEditing(tool);
   };
   const toAssistant = (tab: string) => {
     openAI(tab);
@@ -245,7 +245,7 @@ export function DocumentPane() {
         router.push(`/app/${wid}/fill/${active!.id}`);
         break;
       case "sign":
-        if (requirePro("E-signatures")) router.push(`/app/${wid}/send/${active!.id}`);
+        if (requirePro("E-signatures", { kind: "send" })) router.push(`/app/${wid}/send/${active!.id}`);
         break;
       case "save-template":
         if (requirePro("E-signature templates")) router.push(`/app/${wid}/send/${active!.id}?mode=template`);
@@ -371,6 +371,7 @@ export function DocumentPane() {
         run(k);
       }}
       member={member}
+      freeLeft={info.billing.freeMonthly && { edits: info.billing.freeMonthly.edits, sends: info.billing.freeMonthly.verifyToSend ? 0 : info.billing.freeMonthly.sends }}
       hasDoc={!!active}
       ready={!!pdf}
       labels={labels}
@@ -616,6 +617,7 @@ export function DocumentPane() {
                 if (saved) {
                   forgetPdf(src);
                   upsertDoc(saved);
+                  if (!info.billing.membership) void reloadInfo(); // free accounts: update this month's edits left
                 }
               }}
             />

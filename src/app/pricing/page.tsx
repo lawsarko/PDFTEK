@@ -5,7 +5,7 @@ import { MarketingNav, MarketingFooter } from "@/components/marketing";
 import { CreditPacks, PlanCards, type TrialState } from "@/components/pricing";
 import { firstWorkspaceFor } from "@/lib/auth";
 import { canStartTrial } from "@/lib/billing";
-import { FREE_LIMITS, PRICING_FAQ, PRODUCTS, PRO_SEATS, TRIAL_DAYS } from "@/lib/plans";
+import { FREE_LIMITS, FREE_MONTHLY, PRICING_FAQ, PRODUCTS, PRO_SEATS, TRIAL_DAYS } from "@/lib/plans";
 import { Reveal } from "@/components/motion";
 import { I } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
@@ -27,13 +27,14 @@ type Row = [string, Cell, Cell, Cell, Cell];
 function compareGroups(t: (s: string, v?: Record<string, string | number>) => string): { group: string; rows: Row[] }[] {
   const unlimited = t("Unlimited");
   const credits = t("Uses credits");
+  const freeEdits = t("{n} documents / month (free account)", { n: FREE_MONTHLY.edits });
   return [
     {
       group: t("Usage"),
       rows: [
         [t("Tasks a day"), t("{a} ({b} with a free account)", { a: FREE_LIMITS.guest.tasksPerDay, b: FREE_LIMITS.free.tasksPerDay }), unlimited, unlimited, unlimited],
-        [t("Max file size"), `${FREE_LIMITS.free.maxFileMb} MB`, "100 MB", "100 MB", "100 MB"],
-        [t("Files at once"), String(FREE_LIMITS.free.maxFiles), "50", "50", "50"],
+        [t("Max file size"), t("{a} MB ({b} MB with a free account)", { a: FREE_LIMITS.guest.maxFileMb, b: FREE_LIMITS.free.maxFileMb }), "100 MB", "100 MB", "100 MB"],
+        [t("Files at once"), t("{a} ({b} with a free account)", { a: FREE_LIMITS.guest.maxFiles, b: FREE_LIMITS.free.maxFiles }), "50", "50", "50"],
         [t("AI credits included"), t("Buy as needed"), "50", t("400 / month"), t("1,500 / month")],
         [t("People"), t("Just you"), t("Up to {n}", { n: PRO_SEATS }), t("Up to {n}", { n: PRO_SEATS }), unlimited],
       ],
@@ -62,9 +63,9 @@ function compareGroups(t: (s: string, v?: Record<string, string | number>) => st
     {
       group: t("Edit"),
       rows: [
-        [t("Edit PDF: change text and images"), false, true, true, true],
-        [t("Add text, highlight, draw and shapes"), false, true, true, true],
-        [t("True redaction (content removed, not just covered)"), false, true, true, true],
+        [t("Edit PDF: change text and images"), freeEdits, true, true, true],
+        [t("Add text, highlight, draw and shapes"), freeEdits, true, true, true],
+        [t("True redaction (content removed, not just covered)"), freeEdits, true, true, true],
       ],
     },
     {
@@ -73,7 +74,7 @@ function compareGroups(t: (s: string, v?: Record<string, string | number>) => st
         [t("Fill and sign forms yourself"), true, true, true, true],
         [t("AI form filler"), t("1 form / month"), credits, credits, credits],
         [t("Fill many forms from a spreadsheet"), false, true, true, true],
-        [t("E-signature requests with audit certificates"), false, true, true, true],
+        [t("E-signature requests with audit certificates"), t("{n} / month (free account, verified email)", { n: FREE_MONTHLY.sends }), true, true, true],
         [t("Signing templates, bulk send and signing links"), false, true, true, true],
         [t("People per bulk send"), false, "100", "200", "500"],
         [t("Collect payments when people sign (Stripe)"), false, true, true, true],

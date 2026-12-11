@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { PRODUCTS, FREE_LIMITS, PRO_SEATS, TRIAL_DAYS, type ProductId, usd } from "@/lib/plans";
+import { PRODUCTS, FREE_LIMITS, FREE_MONTHLY, PRO_SEATS, TRIAL_DAYS, type ProductId, usd } from "@/lib/plans";
 import { startCheckout } from "./paywall";
 import { I } from "./icons";
 import { useToast } from "./toast";
@@ -78,6 +78,7 @@ export function PlanCards({
         t("Merge, split, compress, protect and OCR"),
         t("Fill and sign forms yourself"),
         t("{a} tasks a day, {b} with a free account", { a: FREE_LIMITS.guest.tasksPerDay, b: FREE_LIMITS.free.tasksPerDay }),
+        t("Free account: edit {e} PDFs and send {s} for e-signature a month", { e: FREE_MONTHLY.edits, s: FREE_MONTHLY.sends }),
         t("1 AI form fill and 1 statement to Excel a month with a verified account"),
       ],
       cta: t("Start free"),

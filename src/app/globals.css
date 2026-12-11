@@ -1327,3 +1327,4 @@ body:has(.save-backdrop) .toasts { bottom: auto; top: calc(14px + env(safe-area-
 .card .price-grid.price-grid-3 { grid-template-columns: repeat(3, 1fr); margin-top: 24px; }
 .card .price.featured { transform: none; }
 @media (max-width: 900px) { .card .price-grid.price-grid-3 { grid-template-columns: 1fr; } }
+.pro-tag.free-left { background: var(--good); color: #fff; text-transform: uppercase; }

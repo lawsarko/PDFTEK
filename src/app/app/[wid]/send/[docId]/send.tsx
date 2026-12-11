@@ -9,6 +9,7 @@ import { PdfViewer, type PageInfo } from "@/components/pdf-viewer";
 import { I } from "@/components/icons";
 import { Modal } from "@/components/modal";
 import { notifyPaywall } from "@/components/paywall";
+import { FREE_MONTHLY, freeAllowanceBlock } from "@/lib/plans";
 import { useToast } from "@/components/toast";
 
 type Kind = "signature" | "initials" | "date" | "name" | "text";
@@ -207,11 +208,19 @@ export function SendForSignature({ wid, docId, mode = "send", templateId }: { wi
       </div>
       <div className="main send-main" data-view={step === "details" ? "library" : "document"}>
         <aside className="rail send-rail">
-          {!info.billing.membership && (
-            <div className="notice">
-              {tpl ? "Templates" : "E-signatures"} need a Day Pass, Pro or Team. <Link href={`/app/${wid}/settings?tab=billing`}>See plans</Link>
-            </div>
-          )}
+          {!info.billing.membership &&
+            (tpl || freeAllowanceBlock(info.billing, "send") ? (
+              <div className="notice">
+                {tpl ? "Templates need a Day Pass, Pro or Team." : freeAllowanceBlock(info.billing, "send")} <Link href={`/app/${wid}/settings?tab=billing`}>See plans</Link>
+              </div>
+            ) : (
+              info.billing.freeMonthly && (
+                <div className="notice">
+                  Free plan: {info.billing.freeMonthly.sends} of {FREE_MONTHLY.sends} free sends left this month, up to {FREE_MONTHLY.signersPerSend} signers each.{" "}
+                  <Link href={`/app/${wid}/settings?tab=billing`}>No limits with Pro</Link>
+                </div>
+              )
+            ))}
           {tpl ? (
             <>
               <div className="field">

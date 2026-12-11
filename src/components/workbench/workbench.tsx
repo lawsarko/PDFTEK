@@ -13,7 +13,7 @@ import { DocumentPane } from "./document-pane";
 import { Tour } from "./tour";
 import { UploadModal } from "./upload-modal";
 import { daysLeft, notifyPaywall, openSaveAccount, startCheckout } from "../paywall";
-import { FREE_LIMITS, PRODUCTS, TRIAL_DAYS, usd } from "@/lib/plans";
+import { FREE_LIMITS, FREE_MONTHLY, PRODUCTS, TRIAL_DAYS, freeAllowanceBlock, usd } from "@/lib/plans";
 
 export function Workbench({ wid }: { wid: string }) {
   const router = useRouter();
@@ -148,7 +148,12 @@ export function Workbench({ wid }: { wid: string }) {
   );
 
   const requirePro = useCallback(
-    (feature: string) => {
+    (feature: string, allow?: { kind: "edit" | "send"; documentId?: string }) => {
+      if (info && allow) {
+        const why = freeAllowanceBlock(info.billing, allow.kind, allow.documentId);
+        if (why) notifyPaywall({ code: "membership_required", message: why });
+        return !why;
+      }
       if (info && !info.billing.membership) {
         notifyPaywall({ code: "membership_required", message: `${feature} needs a Day Pass ($1.99 for 24 hours) or pdftek Pro.` });
         return false;
@@ -338,7 +343,7 @@ function VerifyBanner({ email }: { email: string }) {
     <div className="guest-banner">
       <I.mail size={14} />
       <span className="grow">
-        {state === "sent" ? <>Check your inbox at <b>{email}</b> and click the link to confirm.</> : <>Please confirm your email address, <b>{email}</b>, so you can always recover your account.</>}
+        {state === "sent" ? <>Check your inbox at <b>{email}</b> and click the link to confirm.</> : <>Please confirm your email address, <b>{email}</b>, to unlock your free monthly e-signatures and AI, and so you can always recover your account.</>}
       </span>
       {state !== "sent" && (
         <button className="btn btn-sm btn-primary" onClick={resend} disabled={state === "busy"}>
@@ -370,7 +375,7 @@ function GuestBanner({ paid }: { paid: boolean }) {
     <div className="guest-banner">
       <I.clock size={14} />
       <span className="grow">
-        You&apos;re using pdftek without an account. Files are deleted after 24 hours. <b>Create a free account</b> to keep them and get {FREE_LIMITS.free.tasksPerDay} free tasks a day.
+        You&apos;re using pdftek without an account. Files are deleted after 24 hours. <b>Create a free account</b> to keep them, get {FREE_LIMITS.free.tasksPerDay} free tasks a day, and edit {FREE_MONTHLY.edits} PDFs and send {FREE_MONTHLY.sends} for e-signature every month.
       </span>
       <Link className="btn btn-sm btn-primary" href="/signup">Create free account</Link>
       <Link className="btn btn-sm btn-ghost hide-mobile" href="/login">Sign in</Link>

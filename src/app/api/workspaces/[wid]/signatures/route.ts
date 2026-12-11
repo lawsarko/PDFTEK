@@ -3,7 +3,7 @@ import { all, insert, tx } from "@/lib/db";
 import { id, now, token } from "@/lib/ids";
 import { body, json, route, badRequest } from "@/lib/http";
 import { requireMember } from "@/lib/auth";
-import { requireMembership } from "@/lib/billing";
+import { requireSend } from "@/lib/billing";
 import { getDocument } from "@/lib/documents";
 import { inviteSigner, type SignatureRequestRow, type SignerRow } from "@/lib/signing";
 import { logActivity } from "@/lib/activity";
@@ -81,8 +81,8 @@ const Input = z.object({
 export const POST = route<P>(async (req, { params }) => {
   const { wid } = await params;
   const ctx = await requireMember(wid);
-  requireMembership(ctx, "E-signatures");
   const input = await body(req, Input);
+  const allowance = requireSend(ctx, input.signers.length);
   const doc = getDocument(ctx, input.documentId);
   const keys = new Set(input.signers.map((s) => s.key));
   if (keys.size !== input.signers.length) throw badRequest("Each signer needs a unique key.");
@@ -117,6 +117,7 @@ export const POST = route<P>(async (req, { params }) => {
     }
   });
 
+  allowance.record(rid);
   const reqRow = { id: rid, title: input.title, message: input.message } as SignatureRequestRow;
   const signers = all<SignerRow>("SELECT * FROM signers WHERE request_id = ? ORDER BY order_index", rid);
   const toInvite = input.sequential ? signers.slice(0, 1) : signers;

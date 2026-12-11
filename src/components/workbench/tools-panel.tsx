@@ -53,6 +53,8 @@ export function ToolArt({ act, size = 30 }: { act: Act; size?: number }) {
 }
 
 const GROUP_LABEL: Record<string, string> = { ai: "AI" };
+/** Tools covered by a free account's monthly edits. */
+const FREE_EDIT_KEYS = new Set(["edit", "edit-text", "edit-mark", "edit-ink", "redact"]);
 
 /**
  * Every tool in one scrollable list, grouped, with a filter box. Each entry runs the same action
@@ -67,9 +69,12 @@ export function ToolsPanel({
   menu,
   current,
   onClose,
+  freeLeft,
 }: {
   run: (key: string) => void;
   member: boolean;
+  /** Free accounts: this month's free edits and e-signature sends left (shown instead of "PRO"). */
+  freeLeft?: { edits: number; sends: number } | null;
   hasDoc: boolean;
   ready: boolean;
   labels?: Record<string, string>;
@@ -120,7 +125,10 @@ export function ToolsPanel({
                   <button className={`wb-ti ${current === a.key ? "on" : ""}`} title={a.hint} disabled={disabled} onClick={() => run(a.key)}>
                     <ToolArt act={a} />
                     <span className="grow ellipsis">{labels[a.key] ?? a.label}</span>
-                    {a.pro && !member && <span className="pro-tag">PRO</span>}
+                    {a.pro && !member && (() => {
+                      const left = freeLeft ? (FREE_EDIT_KEYS.has(a.key) ? freeLeft.edits : a.key === "sign" ? freeLeft.sends : null) : null;
+                      return left ? <span className="pro-tag free-left" title="Free this month on your account">{left} free</span> : <span className="pro-tag">PRO</span>;
+                    })()}
                     {a.ai && <em className="wb-ai-tag" title="Uses AI credits">AI</em>}
                   </button>
                   {menu?.key === a.key && menu.node}

@@ -5,8 +5,13 @@
 
 export const FREE_LIMITS = {
   guest: { tasksPerDay: 3, maxFileMb: 20, maxFiles: 5 },
-  free: { tasksPerDay: 6, maxFileMb: 20, maxFiles: 5 },
+  free: { tasksPerDay: 10, maxFileMb: 50, maxFiles: 10 },
 } as const;
+/**
+ * A taste of Pro for free accounts, every month: documents they can edit, and documents they can send
+ * for e-signature (sending needs a verified email, so it can't be used for spam).
+ */
+export const FREE_MONTHLY = { edits: 3, sends: 3, signersPerSend: 5 } as const;
 export const PAID_LIMITS = { tasksPerDay: 2000, maxFileMb: 100, maxFiles: 50 } as const; // fair use
 /** People in a workspace (you included) on a Day Pass or Pro. Team has no limit; Free is just you. */
 export const PRO_SEATS = 5;
@@ -85,6 +90,12 @@ export type Entitlements = {
   trialEndsAt: number | null;
   /** This account can still start its free trial. */
   trialAvailable: boolean;
+  /**
+   * Free accounts only: what's left of this month's free edits and e-signature sends. `editedDocs`
+   * were already edited this month (editing them again is free); `verifyToSend` means sending needs
+   * a verified email first.
+   */
+  freeMonthly: { edits: number; sends: number; editedDocs: string[]; verifyToSend: boolean } | null;
 };
 
 export const PRICING_FAQ: [string, string][] = [
@@ -96,7 +107,7 @@ export const PRICING_FAQ: [string, string][] = [
     "Should I get a Day Pass or the free trial?",
     "The free trial suits you if you'll use pdftek regularly: try Pro for a few days, then keep it or cancel before the trial ends. The Day Pass is for one-off jobs: pay once, no account, no subscription, nothing to cancel.",
   ],
-  ["Do I need an account?", "No. Every free tool works without signing up, and you can buy a Day Pass or credits without an account too. A free account doubles your daily free tasks and keeps your files."],
+  ["Do I need an account?", `No. Every free tool works without signing up, and you can buy a Day Pass or credits without an account too. A free account gives you more: ${FREE_LIMITS.free.tasksPerDay} tasks a day, files up to ${FREE_LIMITS.free.maxFileMb} MB, your files kept, and each month ${FREE_MONTHLY.edits} documents to edit and ${FREE_MONTHLY.sends} to send for e-signature (sending needs a verified email).`],
   [
     "What counts as a task?",
     "One conversion or one tool run: converting a file, merging, splitting, compressing, protecting, unlocking, OCR, and so on. Opening and reading PDFs is free and unlimited.",
@@ -125,3 +136,21 @@ export const PRICING_FAQ: [string, string][] = [
   ["Can I cancel Pro anytime?", "Yes. Cancel from Settings → Billing in one click; Pro stays active until the end of the period you paid for."],
   ["Is my data safe?", "Files are encrypted in transit, never sold or used to train AI, and files from visitors without an account are deleted after 24 hours."],
 ];
+
+/**
+ * In the app: can this person edit (or send for signature) on their plan right now? Returns null when
+ * they can, or what to tell them. The server checks the same thing.
+ */
+export function freeAllowanceBlock(e: Entitlements, kind: "edit" | "send", documentId?: string): string | null {
+  if (e.membership) return null;
+  const f = e.freeMonthly;
+  const what = kind === "edit" ? `edit ${FREE_MONTHLY.edits} documents` : `send ${FREE_MONTHLY.sends} documents for e-signature`;
+  if (!f) return `Create a free account to ${what} a month free, or get a Day Pass ($1.99 for 24 hours) or pdftek Pro for no limits.`;
+  if (kind === "edit") {
+    if (f.edits > 0 || (documentId && f.editedDocs.includes(documentId))) return null;
+    return `You've edited ${FREE_MONTHLY.edits} documents this month on the free plan. Edit as many as you like with a Day Pass ($1.99 for 24 hours) or pdftek Pro.`;
+  }
+  if (f.verifyToSend) return `Verify your email to ${what} a month free: open the link we sent you (you can resend it from the banner at the top). Or get a Day Pass or pdftek Pro for no limits.`;
+  if (f.sends > 0) return null;
+  return `You've sent ${FREE_MONTHLY.sends} documents for signature this month on the free plan. Send as many as you like with a Day Pass ($1.99 for 24 hours) or pdftek Pro.`;
+}

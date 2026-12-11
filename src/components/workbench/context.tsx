@@ -14,7 +14,8 @@ export type WB = {
   upsertDoc: (d: Doc) => void;
   flash: Flash | null;
   jump: (page: number, text?: string) => void;
-  requirePro: (feature: string) => boolean;
+  /** Paid features; `allow` lets free accounts use their monthly edits or e-signature sends. */
+  requirePro: (feature: string, allow?: { kind: "edit" | "send"; documentId?: string }) => boolean;
   showUpload: (tab?: "upload" | "images" | "scan" | "cloud") => void;
   /** Picked a tool with no document open: upload first, then run it on the new document. */
   queueAction: (action: string) => void;
