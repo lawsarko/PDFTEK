@@ -3,6 +3,7 @@ import { body, json, route } from "@/lib/http";
 import { docAccess } from "@/lib/documents";
 import { aiConfigured } from "@/lib/ai";
 import { get } from "@/lib/db";
+import { aiFreebieBlocked } from "@/lib/billing";
 import { draftFor, listProfiles, saveDraft, saveTemplate, templateFor } from "@/lib/form-store";
 import { FieldSchema, ValuesSchema } from "@/lib/form-schemas";
 
@@ -19,7 +20,7 @@ export const GET = route<P>(async (_req, { params }) => {
     template,
     draft: draftFor(doc.id, ctx.user.id),
     profiles: listProfiles(ctx.user.id),
-    ai: { available: aiConfigured(), freeForm: !free || free.document_id === doc.id },
+    ai: { available: aiConfigured(), freeForm: free ? free.document_id === doc.id : !aiFreebieBlocked(ctx, "") },
   });
 });
 

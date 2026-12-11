@@ -5,7 +5,7 @@ import { get, insert, run } from "./db";
 import { now } from "./ids";
 import { HttpError } from "./http";
 import { rateLimit, type Ctx } from "./auth";
-import { chargeAi, entitlements, tierOf, workspaceCanUseAi, AI_MIN_CREDITS } from "./billing";
+import { aiFreebieBlocked, chargeAi, entitlements, tierOf, workspaceCanUseAi, AI_MIN_CREDITS } from "./billing";
 import { jpegBlock, structured, type AiContent, type UsageHook } from "./ai";
 import type { DocumentRow } from "./documents";
 
@@ -94,8 +94,9 @@ export function finAi(ctx: Ctx, doc: DocumentRow, ip: string): UsageHook {
   const balance = e.credits + e.allowance;
   const estimate = doc.page_count * CREDITS_PER_PAGE;
   // The free document comes first, so nobody pays for their first statement.
-  if (!free && doc.page_count <= FREE_FIN_PAGES) {
-    // Guest sessions are cheap to create, so the free document is also limited per network.
+  const blocked = free ? null : aiFreebieBlocked(ctx, "one statement or invoice to Excel");
+  if (!free && !blocked && doc.page_count <= FREE_FIN_PAGES) {
+    // Accounts are cheap to create, so the free document is also limited per network.
     let allowed = true;
     try {
       rateLimit(`fin-free:${ip}`, 2, 86_400_000);
@@ -108,7 +109,7 @@ export function finAi(ctx: Ctx, doc: DocumentRow, ip: string): UsageHook {
     }
   }
   if (balance >= Math.max(AI_MIN_CREDITS, Math.min(estimate, 120)) && workspaceCanUseAi(ctx.workspace.id)) return charge;
-  const why = !free && doc.page_count > FREE_FIN_PAGES ? `The free monthly document can be up to ${FREE_FIN_PAGES} pages; this one has ${doc.page_count}. ` : free ? "You've used this month's free document. " : "";
+  const why = blocked ? blocked : !free && doc.page_count > FREE_FIN_PAGES ? `The free monthly document can be up to ${FREE_FIN_PAGES} pages; this one has ${doc.page_count}. ` : free ? "You've used this month's free document. " : "";
   throw new HttpError(
     402,
     `${why}Reading statements and invoices uses AI credits: about ${CREDITS_PER_PAGE} per page, so this one needs about ${estimate}. Get 250 credits for $2.99, a Day Pass ($1.99, includes 50) or Pro (400 a month).`,

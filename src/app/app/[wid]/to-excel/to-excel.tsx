@@ -289,7 +289,7 @@ export function ToExcel({ wid }: { wid: string }) {
           ) : (
             <>
               <span>
-                <I.sparkle size={13} /> Uses AI credits, about 6 per page. Your first document each month (up to 10 pages) is free.
+                <I.sparkle size={13} /> Uses AI credits, about 6 per page. Verified free accounts get their first document each month (up to 10 pages) free.
                 {ent && <> Balance: <b>{credits.toLocaleString()}</b> credits.</>}
               </span>
               {!member && <span><I.lock size={13} /> Several files at once and combined spreadsheets need a Day Pass or Pro.</span>}

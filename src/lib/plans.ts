@@ -111,7 +111,7 @@ export const PRICING_FAQ: [string, string][] = [
   ],
   [
     "How much do bank statement and invoice conversions cost?",
-    "Your first statement or invoice document each month (up to 10 pages) is free. After that they use AI credits, about 6 credits per page. Converting many files at once and combining them into one spreadsheet needs a Day Pass or Pro.",
+    "With a verified free account, your first statement or invoice each month (up to 10 pages) is free. After that they use AI credits, about 6 credits per page. Converting many files at once and combining them into one spreadsheet needs a Day Pass or Pro.",
   ],
   [
     "How much does it cost to translate a PDF?",

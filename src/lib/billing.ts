@@ -3,6 +3,7 @@ import { all, get, insert, run, tx } from "./db";
 import { id, now } from "./ids";
 import { HttpError, clientIp } from "./http";
 import type { Ctx } from "./auth";
+import { mailConfigured } from "./mail";
 
 /**
  * pdftek's business model.
@@ -310,6 +311,20 @@ export function aiCostUsd(model: string, u: AiUsage) {
 }
 
 /** Throws 402 `credits_required` unless the workspace can pay for an AI request. */
+/**
+ * The monthly AI freebies (one AI-filled form, one statement or invoice to Excel) are for signed-in
+ * accounts with a verified email, so throwaway sign-ups can't collect them over and over.
+ * Returns why this person can't have one (to start the paywall message), or null.
+ */
+export function aiFreebieBlocked(ctx: Ctx, what: string): string | null {
+  if (ctx.user.is_guest) return `Create a free account and verify your email to get ${what} free every month. `;
+  // Without email sending, nobody could verify; signed-in accounts keep the freebie then.
+  if (!ctx.user.email_verified && mailConfigured()) {
+    return `Verify your email to get ${what} free every month: open the link we sent to ${ctx.user.email} (you can resend it from the banner at the top). `;
+  }
+  return null;
+}
+
 export function assertAiCredits(ctx: Ctx) {
   const e = entitlements(ctx);
   if (e.tier === "admin" || totalCredits(e) >= AI_MIN_CREDITS) return;

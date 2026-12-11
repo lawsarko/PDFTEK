@@ -3,7 +3,7 @@ import { get, insert } from "./db";
 import { now } from "./ids";
 import { HttpError } from "./http";
 import { rateLimit, type Ctx } from "./auth";
-import { assertAiCredits, chargeAi, tierOf, workspaceCanUseAi } from "./billing";
+import { aiFreebieBlocked, assertAiCredits, chargeAi, tierOf, workspaceCanUseAi } from "./billing";
 import { jpegBlock, structured, type AiContent, type UsageHook } from "./ai";
 import { DERIVED_KEYS, PROFILE_FIELDS, looksSensitive, type FieldType, type FormField, type FormSummary, type FormValues, type ProfileData, type Rect } from "./forms";
 
@@ -28,8 +28,9 @@ export function formAi(ctx: Ctx, documentId: string, ip: string): UsageHook {
   const charge: UsageHook = (model, usage) => chargeAi(ctx, model, usage, "AI form filler");
   if (free?.document_id === documentId) return () => {};
   if (tierOf(ctx) === "admin" || workspaceCanUseAi(ctx.workspace.id)) return charge;
-  if (!free) {
-    // New guest sessions are cheap to create, so the free form is also limited per network.
+  const blocked = free ? null : aiFreebieBlocked(ctx, "one AI-filled form");
+  if (!free && !blocked) {
+    // Accounts are cheap to create, so the free form is also limited per network.
     let allowed = true;
     try {
       rateLimit(`form-free:${ip}`, 3, 86_400_000);
@@ -41,7 +42,12 @@ export function formAi(ctx: Ctx, documentId: string, ip: string): UsageHook {
       return () => {};
     }
   }
-  assertAiCredits(ctx); // throws the usual "get credits" paywall
+  try {
+    assertAiCredits(ctx); // throws the usual "get credits" paywall
+  } catch (e) {
+    if (blocked && e instanceof HttpError) throw new HttpError(e.status, blocked + e.message, e.code);
+    throw e;
+  }
   return charge;
 }
 

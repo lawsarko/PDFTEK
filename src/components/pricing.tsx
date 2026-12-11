@@ -72,7 +72,7 @@ export function PlanCards({
         t("Convert PDF to and from Word, Excel, PowerPoint, JPG and TIFF"),
         t("Merge, split, compress, rotate, watermark, protect, OCR"),
         t("Fill and sign forms yourself"),
-        t("1 AI-filled form and 1 statement or invoice to Excel a month"),
+        t("With a verified free account: 1 AI-filled form and 1 statement or invoice to Excel a month"),
         t("Translate PDFs into 35+ languages, keeping the layout (uses AI credits)"),
         t("Files up to {mb} MB, {n} at a time", { mb: FREE_LIMITS.free.maxFileMb, n: FREE_LIMITS.free.maxFiles }),
       ],
