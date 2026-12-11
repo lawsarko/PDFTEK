@@ -35,13 +35,20 @@ type Card = {
   href?: string;
   /** A secondary way in, under the main button (e.g. "or subscribe now"). */
   alt?: { label: string; product: ProductId };
+  /** Reassurance right under the main button (e.g. "No charge today"). */
+  sub?: string;
   featured?: boolean;
 };
 
 /** Whether the Pro card offers the free trial (visitors, and accounts that haven't had one). */
 export type TrialState = { state: "offer" } | null;
 
-/** The four plan cards. `current` hides the buy button for the plan already active. */
+/**
+ * The plan cards: Free, Pro (always the highlighted choice) and Team, each with its button right
+ * under the price and only the few benefits that decide it. The Day Pass sits in a slim strip
+ * underneath for one-off jobs. Every detail lives in the "Compare plans" table.
+ * `current` shows "Your plan" instead of the button for the plan already active.
+ */
 export function PlanCards({
   workspaceId,
   current,
@@ -57,47 +64,24 @@ export function PlanCards({
   const t = useT();
 
   const [yearly, setYearly] = useState(initialYearly);
-  // The highlight follows the plan being pointed at, tapped or tabbed to; Pro when none is.
-  const [active, setActive] = useState<string | null>(null);
   const pro = yearly ? PRODUCTS.pro_year : PRODUCTS.pro_month;
+  const proProduct: ProductId = pro === PRODUCTS.pro_year ? "pro_year" : "pro_month";
   const cards: Card[] = [
     {
       key: "free",
       name: t("Free"),
       price: "$0",
-      note: t("No account needed"),
+      note: t("No account needed to start"),
       lead: t("Everyday PDF tools:"),
       features: [
-        t("{a} tasks a day without an account, {b} with a free account", { a: FREE_LIMITS.guest.tasksPerDay, b: FREE_LIMITS.free.tasksPerDay }),
-        t("Convert PDF to and from Word, Excel, PowerPoint, JPG and TIFF"),
-        t("Merge, split, compress, rotate, watermark, protect, OCR"),
+        t("Convert PDF to and from Word, Excel, PowerPoint and JPG"),
+        t("Merge, split, compress, protect and OCR"),
         t("Fill and sign forms yourself"),
-        t("With a verified free account: 1 AI-filled form and 1 statement or invoice to Excel a month"),
-        t("Translate PDFs into 35+ languages, keeping the layout (uses AI credits)"),
-        t("Files up to {mb} MB, {n} at a time", { mb: FREE_LIMITS.free.maxFileMb, n: FREE_LIMITS.free.maxFiles }),
+        t("{a} tasks a day, {b} with a free account", { a: FREE_LIMITS.guest.tasksPerDay, b: FREE_LIMITS.free.tasksPerDay }),
+        t("1 AI form fill and 1 statement to Excel a month with a verified account"),
       ],
-      cta: t("Start now"),
+      cta: t("Start free"),
       href: "/go/start",
-    },
-    {
-      key: "pass",
-      name: t("Day Pass"),
-      price: usd(PRODUCTS.pass.cents),
-      per: t("one time"),
-      note: t("No account, no subscription · 24 hours"),
-      lead: t("Everything in Pro, for 24 hours:"),
-      features: [
-        t("Unlimited conversions and tasks"),
-        t("Files up to 100 MB, 50 at a time"),
-        t("Edit PDF: text, images and true redaction"),
-        t("Bulk convert, e-signatures, Read PDF"),
-        t("E-sign templates, bulk send to 100 people and signing links"),
-        t("Invite up to {n} people", { n: PRO_SEATS - 1 }),
-        t("50 AI credits included"),
-        t("Pay once, nothing renews"),
-      ],
-      cta: t("Get a Day Pass"),
-      product: "pass",
     },
     {
       key: "pro",
@@ -107,26 +91,22 @@ export function PlanCards({
       note: yearly ? t("{price} billed yearly", { price: usd(PRODUCTS.pro_year.cents) }) : t("Billed monthly · cancel anytime"),
       lead: t("Everything in Free, plus:"),
       features: [
-        t("Unlimited conversions and tasks, no daily limit"),
-        t("Files up to 100 MB, 50 at a time"),
-        t("Edit PDF: text, images, highlight, draw and true redaction"),
-        t("Bulk convert many PDFs to Word or Excel in one ZIP"),
-        t("E-signature requests with audit certificates"),
-        t("E-sign templates, bulk send to 200 people and signing links that can collect payments"),
-        t("Read PDF: listen in 11 languages"),
-        t("Automations and document requests"),
-        t("Up to {n} people: you and {m} teammates", { n: PRO_SEATS, m: PRO_SEATS - 1 }),
-        t("400 AI credits a month: chat with PDFs, translate PDFs, AI form filling, statements and invoices to Excel"),
+        t("Unlimited tasks, files up to 100 MB"),
+        t("Edit any PDF: text, images and true redaction"),
+        t("Send for e-signature, with templates and payment links"),
+        t("400 AI credits a month: Ask AI, translate, statements to Excel"),
+        t("Automations, document requests and up to {n} people", { n: PRO_SEATS }),
       ],
       cta: t("Go Pro"),
-      product: pro === PRODUCTS.pro_year ? "pro_year" : "pro_month",
+      product: proProduct,
       featured: true,
       ...(trial?.state === "offer"
         ? {
-            note: t("{days} days free, then {price}/month. Cancel anytime before the trial ends and you won't be charged.", { days: TRIAL_DAYS, price: usd(PRODUCTS.pro_trial.cents) }),
-            cta: t("Start {days}-day free trial", { days: TRIAL_DAYS }),
+            note: t("{days} days free, then {price}/month", { days: TRIAL_DAYS, price: usd(PRODUCTS.pro_trial.cents) }),
+            cta: t("Try Pro free for {days} days", { days: TRIAL_DAYS }),
+            sub: t("No charge today · cancel anytime"),
             product: "pro_trial" as ProductId,
-            alt: { label: t("or subscribe now"), product: (pro === PRODUCTS.pro_year ? "pro_year" : "pro_month") as ProductId },
+            alt: { label: t("or subscribe now"), product: proProduct },
           }
         : {}),
     },
@@ -139,9 +119,8 @@ export function PlanCards({
       lead: t("Everything in Pro, plus:"),
       features: [
         t("Unlimited people in one workspace"),
-        t("Shared document library for everyone"),
-        t("Roles and hand-offs between teammates"),
-        t("Bulk send for signature to 500 people at once"),
+        t("Shared library, roles and hand-offs"),
+        t("Bulk send for signature to 500 people"),
         t("1,500 AI credits a month, shared by the team"),
       ],
       cta: t("Start Team"),
@@ -158,54 +137,66 @@ export function PlanCards({
           {t("Yearly")} <span className="badge badge-good">{t("4 months free")}</span>
         </button>
       </div>
-      <div className="price-grid price-grid-4" onMouseLeave={() => setActive(null)}>
+      <div className="price-grid price-grid-3">
         {cards.map((c) => {
           const isCurrent = current === c.key;
-          const lit = (active ?? cards.find((x) => x.featured)?.key) === c.key;
+          const lit = !!c.featured;
           return (
-            <div
-              key={c.key}
-              className={`price ${lit ? "featured" : ""}`}
-              onMouseEnter={() => setActive(c.key)}
-              onFocus={() => setActive(c.key)}
-              onClick={() => setActive(c.key)}
-            >
-              <div className="row between">
-                <div className="eyebrow" style={lit ? { color: "var(--amber)" } : undefined}>{c.name}</div>
-                {c.featured && <span className="badge badge-warn">{t("Most popular")}</span>}
-              </div>
+            <div key={c.key} className={`price ${lit ? "featured" : ""}`}>
+              {lit && <div className="price-ribbon">{t("Most popular")}</div>}
+              <div className="eyebrow" style={lit ? { color: "var(--amber)" } : undefined}>{c.name}</div>
               <div className="amount">
                 {c.price}
                 {c.per && <span className="small muted" style={{ fontSize: 14, fontWeight: 400 }}> {c.per}</span>}
               </div>
-              <div className="small muted">{c.note}</div>
+              <div className="small muted price-note">{c.note}</div>
+              <div className="price-cta">
+                {isCurrent ? (
+                  <span className="btn btn-lg" style={{ pointerEvents: "none", opacity: 0.7 }}>
+                    <I.check size={14} /> {t("Your plan")}
+                  </span>
+                ) : c.href ? (
+                  <a href={c.href} className={`btn btn-lg ${lit ? "btn-primary" : ""}`}>
+                    {c.cta}
+                  </a>
+                ) : (
+                  <button className={`btn btn-lg ${lit ? "btn-primary" : ""}`} disabled={!!busy} onClick={() => buy(c.product!)}>
+                    {busy === c.product && <span className="spinner" />} {c.cta}
+                  </button>
+                )}
+                {c.sub && !isCurrent && <div className="price-sub">{c.sub}</div>}
+                {c.alt && !isCurrent && (
+                  <button className="price-alt" disabled={!!busy} onClick={() => buy(c.alt!.product)}>
+                    {busy === c.alt.product && <span className="spinner" />} {c.alt.label}
+                  </button>
+                )}
+              </div>
               <div className="price-lead">{c.lead}</div>
               <ul>
                 {c.features.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-              {isCurrent ? (
-                <span className="btn btn-lg" style={{ marginTop: "auto", pointerEvents: "none", opacity: 0.7 }}>
-                  <I.check size={14} /> {t("Your plan")}
-                </span>
-              ) : c.href ? (
-                <a href={c.href} className={`btn btn-lg ${lit ? "btn-primary" : ""}`} style={{ marginTop: "auto" }}>
-                  {c.cta}
-                </a>
-              ) : (
-                <button className={`btn btn-lg ${lit ? "btn-primary" : ""}`} style={{ marginTop: "auto" }} disabled={!!busy} onClick={() => buy(c.product!)}>
-                  {busy === c.product && <span className="spinner" />} {c.cta}
-                </button>
-              )}
-              {c.alt && !isCurrent && (
-                <button className="price-alt" disabled={!!busy} onClick={() => buy(c.alt!.product)}>
-                  {busy === c.alt.product && <span className="spinner" />} {c.alt.label}
-                </button>
-              )}
             </div>
           );
         })}
+      </div>
+      <div className="pass-strip">
+        <div className="grow">
+          <b>{t("Need it just once?")}</b>{" "}
+          <span className="muted">
+            {t("The Day Pass gives you everything in Pro for 24 hours, with 50 AI credits. {price}, pay once, nothing renews.", { price: usd(PRODUCTS.pass.cents) })}
+          </span>
+        </div>
+        {current === "pass" ? (
+          <span className="btn" style={{ pointerEvents: "none", opacity: 0.7 }}>
+            <I.check size={14} /> {t("Your plan")}
+          </span>
+        ) : (
+          <button className="btn" disabled={!!busy} onClick={() => buy("pass")}>
+            {busy === "pass" && <span className="spinner" />} {t("Get a Day Pass · {price}", { price: usd(PRODUCTS.pass.cents) })}
+          </button>
+        )}
       </div>
     </div>
   );

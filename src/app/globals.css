@@ -1305,3 +1305,25 @@ body:has(.save-backdrop) .toasts { bottom: auto; top: calc(14px + env(safe-area-
 .nav-progress::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: #e07a3a; border-radius: 3px; animation: navProgress 1.1s ease-in-out infinite; }
 @keyframes navProgress { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 @media (prefers-reduced-motion: reduce) { .nav-progress::after { animation: none; width: 100%; opacity: .6; } }
+
+/* Plan cards: button right under the price, Pro always the highlighted choice, Day Pass as a strip. */
+.price-grid.price-grid-3 { grid-template-columns: repeat(3, 1fr); align-items: stretch; max-width: 1040px; margin-left: auto; margin-right: auto; }
+.price { position: relative; }
+.price:not(.featured):hover { border-color: var(--text-lo); }
+.price.featured { transform: translateY(-6px); }
+.price-ribbon { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--amber); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 5px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 16px -6px rgba(0,0,0,.35); }
+.price-note { min-height: 2.6em; }
+.price-cta { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.price-cta .btn { width: 100%; justify-content: center; }
+.price-sub { text-align: center; font-size: 13px; color: var(--text-hi); }
+.price-cta .price-alt { margin-top: 0; }
+.pass-strip { display: flex; align-items: center; gap: 16px; max-width: 1040px; margin: 22px auto 0; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 16px; font-size: 14px; }
+.pass-strip .btn { flex-shrink: 0; }
+.trust-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin: 26px auto 0; max-width: 1040px; font-size: 14px; color: var(--text-lo); }
+.trust-strip span { display: inline-flex; align-items: center; gap: 7px; }
+.trust-strip svg { color: var(--good); }
+@media (max-width: 900px) { .price-grid.price-grid-3 { grid-template-columns: 1fr; max-width: 480px; } .price.featured { order: -1; transform: none; margin-top: 8px; } .price-note { min-height: 0; } }
+@media (max-width: 640px) { .pass-strip { flex-direction: column; align-items: stretch; text-align: left; } .pass-strip .btn { width: 100%; justify-content: center; } }
+.card .price-grid.price-grid-3 { grid-template-columns: repeat(3, 1fr); margin-top: 24px; }
+.card .price.featured { transform: none; }
+@media (max-width: 900px) { .card .price-grid.price-grid-3 { grid-template-columns: 1fr; } }

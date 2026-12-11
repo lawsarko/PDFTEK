@@ -1006,3 +1006,5 @@ button.fa-kpi:hover { box-shadow: var(--g-elev-2); transform: translateY(-1px); 
   .hc-player-title { font-size: 16px; }
   .hc-player-big { width: 60px; height: 60px; }
 }
+.mk .price-ribbon { background: var(--g-primary); }
+.mk .pass-strip { background: #fff; border-color: var(--g-outline); }

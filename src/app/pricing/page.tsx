@@ -5,7 +5,7 @@ import { MarketingNav, MarketingFooter } from "@/components/marketing";
 import { CreditPacks, PlanCards, type TrialState } from "@/components/pricing";
 import { firstWorkspaceFor } from "@/lib/auth";
 import { canStartTrial } from "@/lib/billing";
-import { FREE_LIMITS, PRICING_FAQ, PRODUCTS, PRO_SEATS } from "@/lib/plans";
+import { FREE_LIMITS, PRICING_FAQ, PRODUCTS, PRO_SEATS, TRIAL_DAYS } from "@/lib/plans";
 import { Reveal } from "@/components/motion";
 import { I } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
@@ -160,20 +160,32 @@ export default async function Pricing() {
       <section className="mk-section" style={{ textAlign: "center", paddingBottom: 24 }}>
         <div className="eyebrow">{t("Pricing")}</div>
         <h1 className="mk-h2" style={{ fontSize: "clamp(34px, 5vw, 54px)", marginTop: 10 }}>
-          {t("Free for everyday PDFs.")} <span style={{ color: "var(--amber)" }}>{t("Fair")}</span> {t("when you need more.")}
+          {t("Every PDF tool you need.")}{" "}
+          <span style={{ color: "var(--amber)" }}>{trial ? t("Try Pro free for {days} days.", { days: TRIAL_DAYS }) : t("Simple, fair pricing.")}</span>
         </h1>
         <p className="mk-sub" style={{ margin: "14px auto 0" }}>
-          {t("No account needed for the free tools. Pay once for a day, or go Pro for less than a coffee a month.")}
+          {t("Start with free tools, no account needed. Go Pro for unlimited tasks, editing, e-signatures and AI.")}
         </p>
       </section>
       <section className="mk-section" style={{ paddingTop: 0 }}>
         <PlanCards trial={trial} />
+        <div className="trust-strip">
+          <span>
+            <I.lock size={15} /> {t("Secure checkout with Stripe")}
+          </span>
+          <span>
+            <I.check size={15} /> {t("Cancel anytime in Settings")}
+          </span>
+          <span>
+            <I.bell size={15} /> {t("We email you before a trial ends")}
+          </span>
+          <span>
+            <I.shield size={15} /> {t("Your files stay private")}
+          </span>
+        </div>
         <a href="#compare" className="compare-more">
           {t("See every feature by plan")} ↓
         </a>
-        <p className="secure-note">
-          <I.lock size={14} /> {t("Payments are processed securely by Stripe. pdftek never sees or stores your card details.")}
-        </p>
       </section>
       <section className="mk-section" style={{ paddingTop: 0 }}>
         <Reveal className="mk-split" style={{ alignItems: "start" }}>
