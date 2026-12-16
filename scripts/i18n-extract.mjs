@@ -32,6 +32,10 @@ const SITE_FILES = [
   "src/app/auth/confirm/confirm.tsx",
   "src/lib/plans.ts",
   "src/lib/work.ts",
+  "src/components/makers/maker-ui.tsx",
+  "src/components/makers/rent-receipt.tsx",
+  "src/components/makers/invoice.tsx",
+  "src/components/makers/inspection.tsx",
 ];
 
 const ATTRS = new Set(["placeholder", "title", "aria-label", "alt", "label"]);

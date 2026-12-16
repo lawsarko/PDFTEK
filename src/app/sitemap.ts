@@ -3,6 +3,7 @@ import { SEO_TOOLS, siteUrl } from "@/lib/seo-tools";
 import { GUIDES } from "@/lib/help/guides";
 import { AUDIENCES } from "@/lib/audiences";
 import { LIBRARY } from "@/lib/template-library";
+import { MAKERS } from "@/lib/makers";
 import { LOCALES, localizePath } from "@/lib/i18n/locales";
 import { readyLocales } from "@/lib/i18n/server";
 
@@ -21,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/tools", "weekly", 0.9],
     ...AUDIENCES.map((a): [string, Freq, number] => [`/for/${a.slug}`, "monthly", 0.85]),
     ["/templates", "weekly", 0.8],
+    ...MAKERS.map((m): [string, Freq, number] => [`/${m.slug}`, "monthly", 0.8]),
     ...LIBRARY.map((e): [string, Freq, number] => [`/templates/${e.slug}`, "monthly", 0.7]),
     ...SEO_TOOLS.map((t): [string, Freq, number] => [`/${t.slug}`, "monthly", 0.8]),
     ["/pricing", "monthly", 0.7],

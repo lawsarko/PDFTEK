@@ -190,6 +190,14 @@ const SOLUTIONS: Group[] = [
       { href: "/templates/new-hire-paperwork-checklist", label: "New hire paperwork", icon: <I.file size={15} /> },
     ],
   },
+  {
+    title: "Free makers",
+    items: [
+      { href: "/rent-receipt-generator", label: "Rent receipt maker", sub: "One month or a whole year", icon: <I.file size={15} />, tag: "New" },
+      { href: "/invoice-generator", label: "Invoice maker", sub: "Totals and tax worked out", icon: <I.table size={15} />, tag: "New" },
+      { href: "/property-inspection-report", label: "Inspection report", sub: "Room by room, with photos", icon: <I.camera size={15} />, tag: "New" },
+    ],
+  },
 ];
 
 const AI: Group[] = [

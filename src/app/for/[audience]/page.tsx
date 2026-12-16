@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MAKERS, MAKER_AUDIENCES } from "@/lib/makers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
@@ -43,6 +44,7 @@ export default async function AudiencePage({ params }: P) {
   const { t, lp, info } = await getI18n();
   const url = `${siteUrl()}${lp(`/for/${a.slug}`)}`;
   const tools = a.tools.map((s) => SEO_TOOL_BY_SLUG.get(s)!).filter(Boolean);
+  const makers = MAKERS.filter((m) => (MAKER_AUDIENCES[m.kind] ?? []).includes(a.slug));
   const start = user ? "/app" : "/go/start";
 
   return (
@@ -92,6 +94,15 @@ export default async function AudiencePage({ params }: P) {
             </Link>
           ))}
         </div>
+        {makers.length > 0 && (
+          <div className="nx-tpls" style={{ marginTop: 12 }}>
+            {makers.map((m) => (
+              <Link key={m.slug} href={lp(`/${m.slug}`)} className="nx-tpl nx-tpl-maker">
+                <span aria-hidden>✦</span> {t(m.name)} · {t("free")}
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="nx-section" id="tools">
