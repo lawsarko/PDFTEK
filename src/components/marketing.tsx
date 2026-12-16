@@ -3,6 +3,7 @@ import { Logo, Wordmark } from "./icons";
 import { MarketingMenu } from "./marketing-menu";
 import { LanguageSwitcher } from "./i18n";
 import { SEO_TOOLS } from "@/lib/seo-tools";
+import { AUDIENCES } from "@/lib/audiences";
 import { getI18n } from "@/lib/i18n/server";
 
 export async function MarketingNav({ signedIn }: { signedIn: boolean }) {
@@ -58,6 +59,13 @@ export async function MarketingFooter() {
           </span>
           <span>{t("The document workbench for professional teams.")}</span>
         </div>
+        <nav className="row gap-24 wrap" aria-label={t("Who it's for")}>
+          {AUDIENCES.map((a) => (
+            <Link key={a.slug} href={lp(`/for/${a.slug}`)}>
+              {t(a.navLabel)}
+            </Link>
+          ))}
+        </nav>
         <div className="row gap-24 wrap">
           <Link href={lp("/tools")}>{t("All PDF tools")}</Link>
           <Link href={lp("/pricing")}>{t("Plans")}</Link>

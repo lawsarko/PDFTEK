@@ -1,6 +1,7 @@
 import { ACCESS_NOTE, SEO_CATEGORIES, SEO_TOOLS, siteUrl } from "@/lib/seo-tools";
 import { FREE_LIMITS, PRO_SEATS, PRODUCTS, TRIAL_CREDITS, TRIAL_DAYS, usd } from "@/lib/plans";
 import { LOCALES, localizePath } from "@/lib/i18n/locales";
+import { AUDIENCES } from "@/lib/audiences";
 
 /** llms.txt: a plain summary of the site for AI assistants (https://llmstxt.org). */
 export const dynamic = "force-static";
@@ -20,6 +21,7 @@ export function GET() {
     `- Filling any PDF form, including scans, with AI: ${base}/fill-pdf-form`,
     `- Collecting documents from clients, tenants or new hires with a checklist and a code-protected upload link (templates, reminders, audit trail): ${base}/request-documents`,
     `- Everyday PDF tasks for free without signing up: ${base}/tools`,
+    ...AUDIENCES.map((a) => `- ${a.navLabel}: ${a.description} ${base}/for/${a.slug}`),
     `- PDF to Word and PDF to Excel that keep the layout: tables come out as real tables with their borders, merged cells and shading, numbers and dates as real values, and logos and images in place: ${base}/pdf-to-word and ${base}/pdf-to-excel`,
     "",
     "## How it works",

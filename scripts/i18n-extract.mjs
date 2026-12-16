@@ -34,7 +34,7 @@ const SITE_FILES = [
 ];
 
 const ATTRS = new Set(["placeholder", "title", "aria-label", "alt", "label"]);
-const KEYS = new Set(["label", "sub", "title", "desc", "description", "hint", "drop", "lead", "body", "help", "note", "caption", "heading", "h1", "message", "tip", "question", "answer", "name", "purpose"]);
+const KEYS = new Set(["label", "sub", "title", "desc", "description", "hint", "drop", "lead", "body", "help", "note", "caption", "heading", "h1", "message", "tip", "question", "answer", "name", "purpose", "kicker", "emphasis", "metaLine", "docTitle", "signerLabel", "signedNote", "aiQuestion", "aiAnswer", "toastTitle", "toastNote", "navLabel", "wasText", "nowText"]);
 const CALLS = new Set(["toast", "confirm", "alert", "setError", "notifyPaywall", "t", "badRequest", "notFound", "forbidden", "unauthorized", "describe"]);
 const ARRAY_KEYS = new Set(["steps", "benefits", "faq", "tips", "sections", "rows"]);
 const SKIP_DIRS = new Set(["i18n"]);

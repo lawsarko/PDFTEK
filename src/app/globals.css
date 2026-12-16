@@ -336,7 +336,7 @@ button.chip:hover { border-color: var(--steel); color: var(--text-hi); }
 /* ---------- marketing ---------- */
 .mk { background: var(--ink); min-height: 100vh; }
 .mk-nav { position: sticky; top: 0; z-index: 30; background: rgba(16,21,28,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft); }
-.mk-nav-inner { max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 62px; display: flex; align-items: center; gap: 28px; }
+.mk-nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 20px; height: 62px; display: flex; align-items: center; gap: 28px; }
 .mk-links { display: flex; gap: 2px; font-size: 15px; align-items: center; }
 .mk-links a { color: var(--text-hi); }
 .mk-links a:hover { color: var(--text-hi); text-decoration: none; }
@@ -630,8 +630,8 @@ button.chip:hover { border-color: var(--steel); color: var(--text-hi); }
 .mk-nav-inner .btn-ghost { font-size: 14.5px; font-weight: 600; }
 .mk-link { white-space: nowrap; }
 .mk-nav-inner { gap: 20px; }
-/* The full menu needs about 1,180px; below that the menu button takes over. */
-@media (max-width: 1180px) {
+/* The full menu needs about 1,220px; below that the menu button takes over. */
+@media (max-width: 1220px) {
   .mk-nav-inner .mk-links { display: none; }
   .mk-burger { display: inline-flex; }
 }

@@ -171,6 +171,18 @@ const SIGN: Group[] = [
   },
 ];
 
+const SOLUTIONS: Group[] = [
+  {
+    title: "Who it's for",
+    items: [
+      { href: "/for/landlords", label: "Landlords", sub: "Applications, leases and deposits", icon: <span aria-hidden>🏠</span> },
+      { href: "/for/freelancers", label: "Freelancers", sub: "Onboarding, contracts and deposits", icon: <span aria-hidden>✏️</span> },
+      { href: "/for/accountants", label: "Accountants", sub: "Tax documents and statements to Excel", icon: <span aria-hidden>📊</span> },
+      { href: "/for/small-business", label: "Small businesses", sub: "New hires, contracts and invoices", icon: <span aria-hidden>🏢</span> },
+    ],
+  },
+];
+
 const AI: Group[] = [
   {
     title: "AI tools",
@@ -195,6 +207,7 @@ type Entry = {
   roomy?: boolean;
 };
 const ENTRIES: Entry[] = [
+  { label: "Solutions", groups: SOLUTIONS, icon: <I.user size={18} />, roomy: true },
   { label: "Convert", groups: CONVERT, icon: <I.convert size={18} /> },
   { label: "Edit", href: "/edit-pdf", icon: <I.edit size={18} /> },
   { label: "Fill form", href: "/fill-pdf-form", icon: <I.form size={18} /> },
@@ -383,7 +396,7 @@ export function MarketingMenu() {
                 </Link>
               ))}
             </div>
-            <Panel groups={[...SIGN, ...AI, ...CONVERT, ...ORGANIZE]} onPick={() => setSheet(false)} />
+            <Panel groups={[...SOLUTIONS, ...SIGN, ...AI, ...CONVERT, ...ORGANIZE]} onPick={() => setSheet(false)} />
             <div className="row gap-16 wrap small" style={{ marginTop: 16 }}>
               <Link href={lp("/pricing")} onClick={() => setSheet(false)}>{t("Plans")}</Link>
               <Link href={lp("/help")} onClick={() => setSheet(false)}>{t("Help")}</Link>

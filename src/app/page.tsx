@@ -7,7 +7,9 @@ import { SEO_TOOLS, siteUrl } from "@/lib/seo-tools";
 import { TRIAL_DAYS, PRODUCTS } from "@/lib/plans";
 import { alternatesFor, getI18n } from "@/lib/i18n/server";
 import { LOCALES } from "@/lib/i18n/locales";
-import { ConvertDemo, CountUp, FlowSequence, LiveChat, Reveal, ScanCard, ScrollProgress, Spotlight, TiltOnScroll, Typewriter } from "@/components/motion";
+import { ConvertDemo, CountUp, FlowSequence, LiveChat, Reveal, ScrollProgress, Spotlight, TiltOnScroll } from "@/components/motion";
+import { NxHero } from "@/components/nx-hero";
+import { HOME_STEPS, NxAudiences, NxSteps, nxHeroProps } from "@/components/nx";
 import { ToolTile } from "@/components/tool-tile";
 
 export const dynamic = "force-dynamic";
@@ -31,8 +33,6 @@ const HOME_FAQ: [string, string][] = [
           ["What happens when two people edit at once?", "They can't overwrite each other. Editing checks the document out to one person, and teammates see who holds the lock. You can hand it off or check it back in at any time, and admins can release a stale lock."],
           ["Can we host it ourselves?", "Yes. pdftek ships as a single Docker image with a built-in database and file storage. Bring your own Anthropic API key for the AI features and your own SMTP server for email."],
 ];
-
-const TYPED = ["converted.", "edited.", "signed.", "understood.", "handled."];
 
 const MARQUEE_A = [
   ["PDF", "Word"], ["Word", "PDF"], ["PDF", "Excel"], ["Excel", "PDF"], ["PowerPoint", "PDF"], ["PDF", "PowerPoint"],
@@ -66,7 +66,7 @@ export default async function Home() {
   const site = siteUrl();
   const { t, lp, info } = await getI18n();
   return (
-    <div className="mk">
+    <div className="mk nx">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -119,53 +119,9 @@ export default async function Home() {
       <MarketingNav signedIn={!!user} />
 
       <ScrollProgress />
-      <section className="mk-hero g-hero">
-        <div className="g-hero-inner">
-          <div className="g-hero-copy">
-            <span className="hero-kicker">
-              <span className="live" /> {t("Convert · Edit · Sign · Ask AI")}
-            </span>
-            <h1>
-              {t("Every document,")}
-              <br />
-              <Typewriter className="tw-word" words={TYPED.map((w) => t(w))} />
-            </h1>
-            <p className="lead">{t("Convert, edit, sign and understand your PDFs in one place.")}</p>
-            <div className="mk-cta">
-              <Link prefetch={false} className="btn btn-primary btn-lg btn-glow" href={user ? "/app" : "/go/start"}>
-                {user ? t("Open your workbench") : t("Start free — no sign-up needed")}
-              </Link>
-              <Link className="btn btn-lg" href={lp("/help")}>
-                {t("See how it works")}
-              </Link>
-            </div>
-            <ul className="g-trust">
-              <li><I.user size={15} /> {t("No account needed")}</li>
-              <li><I.lock size={15} /> {t("Encrypted (HTTPS)")}</li>
-              <li><I.globe size={15} /> {t("{n} languages", { n: LOCALES.length })}</li>
-            </ul>
-          </div>
-          <div className="g-hero-art">
-            <div className="g-photo">
-              <img src="/images/team-office-1200.webp" srcSet="/images/team-office-640.webp 640w, /images/team-office-1200.webp 1200w" sizes="(max-width: 960px) 100vw, 600px" width={1200} height={670} alt={t("A team reviewing a PDF together on a laptop and a tablet")} fetchPriority="high" />
-            </div>
-            <ScanCard />
-            <div className="g-float g-float-sign" aria-hidden>
-              <span className="g-float-ico ok"><I.sign size={15} /></span>
-              <span>
-                <b>{t("Signed by all parties")}</b>
-                <small>{t("Certificate of completion added")}</small>
-              </span>
-            </div>
-            <div className="g-float g-float-conv" dir="ltr" aria-hidden>
-              <span className="fmt-chip fmt-docx">DOCX</span>
-              <span className="g-float-arrow">→</span>
-              <span className="fmt-chip fmt-pdf">PDF</span>
-              <small>{t("✓ formatting kept")}</small>
-            </div>
-          </div>
-        </div>
-      </section>
+      <NxHero {...nxHeroProps(t, lp, !!user)} />
+      <NxAudiences t={t} lp={lp} />
+      <NxSteps t={t} eyebrow={t("How it works")} title={t("Request. Sign and get paid. Find anything.")} steps={HOME_STEPS} />
       <div className="mk-section g-shot-wrap">
         <TiltOnScroll>
           <div className="mk-shot" aria-hidden>

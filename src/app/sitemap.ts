@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SEO_TOOLS, siteUrl } from "@/lib/seo-tools";
 import { GUIDES } from "@/lib/help/guides";
+import { AUDIENCES } from "@/lib/audiences";
 import { LOCALES, localizePath } from "@/lib/i18n/locales";
 import { readyLocales } from "@/lib/i18n/server";
 
@@ -17,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: [string, Freq, number][] = [
     ["/", "weekly", 1],
     ["/tools", "weekly", 0.9],
+    ...AUDIENCES.map((a): [string, Freq, number] => [`/for/${a.slug}`, "monthly", 0.85]),
     ...SEO_TOOLS.map((t): [string, Freq, number] => [`/${t.slug}`, "monthly", 0.8]),
     ["/pricing", "monthly", 0.7],
     ["/help", "weekly", 0.7],
