@@ -181,6 +181,15 @@ const SOLUTIONS: Group[] = [
       { href: "/for/small-business", label: "Small businesses", sub: "New hires, contracts and invoices", icon: <span aria-hidden>🏢</span> },
     ],
   },
+  {
+    title: "Free templates",
+    items: [
+      { href: "/templates", label: "All checklist templates", sub: "Free PDFs, or send as an upload link", icon: <I.list size={15} /> },
+      { href: "/templates/rental-application-checklist", label: "Rental application", icon: <I.file size={15} /> },
+      { href: "/templates/1040-tax-documents-checklist", label: "1040 tax documents", icon: <I.file size={15} /> },
+      { href: "/templates/new-hire-paperwork-checklist", label: "New hire paperwork", icon: <I.file size={15} /> },
+    ],
+  },
 ];
 
 const AI: Group[] = [
@@ -359,7 +368,8 @@ export function MarketingMenu() {
               <button
                 className={`mk-link ${open === e.label ? "on" : ""}`}
                 aria-expanded={open === e.label}
-                onClick={() => setOpen(open === e.label ? null : e.label)}
+                // Hovering already opened it: a click keeps it open (Escape or clicking away closes it).
+                onClick={() => setOpen(e.label)}
               >
                 {t(e.label)} <I.chevron size={13} />
               </button>

@@ -68,6 +68,7 @@ export async function MarketingFooter() {
         </nav>
         <div className="row gap-24 wrap">
           <Link href={lp("/tools")}>{t("All PDF tools")}</Link>
+          <Link href={lp("/templates")}>{t("Free templates")}</Link>
           <Link href={lp("/pricing")}>{t("Plans")}</Link>
           <Link href={`${lp("/")}#convert`}>{t("Convert")}</Link>
           <Link href={`${lp("/")}#features`}>{t("Features")}</Link>

@@ -8,6 +8,7 @@ import { NxHero } from "@/components/nx-hero";
 import { NxSteps, nxHeroProps } from "@/components/nx";
 import { ToolTile } from "@/components/tool-tile";
 import { AUDIENCES, audienceBySlug } from "@/lib/audiences";
+import { LIBRARY, templateByRef } from "@/lib/template-library";
 import { SEO_TOOL_BY_SLUG, siteUrl } from "@/lib/seo-tools";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { alternatesFor, getI18n } from "@/lib/i18n/server";
@@ -86,7 +87,7 @@ export default async function AudiencePage({ params }: P) {
         <p className="nx-sub">{t("These document request templates come with pdftek. Change any item, add your own, and save it for next time.")}</p>
         <div className="nx-tpls">
           {a.templates.map((name) => (
-            <Link key={name} href={lp("/request-documents")} className="nx-tpl">
+            <Link key={name} href={lp(libraryHref(name))} className="nx-tpl">
               <span aria-hidden>▤</span> {t(name)}
             </Link>
           ))}
@@ -137,4 +138,10 @@ export default async function AudiencePage({ params }: P) {
       <MarketingFooter />
     </div>
   );
+}
+
+/** The template-library page for a checklist name, or the request tool if it has none. */
+function libraryHref(name: string) {
+  const e = LIBRARY.find((x) => templateByRef(x.ref)?.name === name);
+  return e ? `/templates/${e.slug}` : "/request-documents";
 }

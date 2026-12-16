@@ -46,6 +46,14 @@ const TASKS: Record<string, string> = {
 
 export async function GET(req: Request, { params }: { params: Promise<{ tool: string }> }) {
   const { tool } = await params;
+  // "Use this template" from the template library: /go/request-documents?template=r:rental
+  if (tool === "request-documents") {
+    const tpl = new URL(req.url).searchParams.get("template");
+    if (tpl && /^[rf]:[a-z0-9_]+$/.test(tpl)) {
+      const { workspaceId } = await currentOrGuest(req);
+      return go(`/app/${workspaceId}/requests?new=1&template=${encodeURIComponent(tpl)}`);
+    }
+  }
   const target = TASKS[tool];
   if (target === undefined) return go("/");
   const { workspaceId } = await currentOrGuest(req);

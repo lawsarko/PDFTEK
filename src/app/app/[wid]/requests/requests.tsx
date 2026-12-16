@@ -323,6 +323,7 @@ export function Requests({ wid }: { wid: string }) {
           wid={wid}
           emailEnabled={info.capabilities.email}
           onClose={() => setCreating(false)}
+          initialTemplate={params.get("template") ?? undefined}
           onCreated={(id) => {
             setCreating(false);
             void load();

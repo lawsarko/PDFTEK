@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { api, errMsg } from "@/lib/client/api";
-import { ACCEPT_LABEL, REQUEST_TEMPLATES, type Accept } from "@/lib/request-templates";
+import { ACCEPT_LABEL, REQUEST_TEMPLATES, type Accept, type RequestTemplate } from "@/lib/request-templates";
+import { templateByRef } from "@/lib/template-library";
 import { I } from "../icons";
 import { Modal } from "../modal";
 import { useToast } from "../toast";
@@ -13,11 +14,21 @@ type Created = { id: string; link: string; delivered: boolean; mailError: string
 const blank = (): Row => ({ label: "", note: "", required: true, accept: "any" });
 
 /** Ask someone for documents: a checklist, security options, reminders. */
-export function NewRequestModal({ wid, emailEnabled, onClose, onCreated }: { wid: string; emailEnabled: boolean; onClose: () => void; onCreated: (id: string) => void }) {
+export function NewRequestModal({ wid, emailEnabled, onClose, onCreated, initialTemplate }: { wid: string; emailEnabled: boolean; onClose: () => void; onCreated: (id: string) => void; initialTemplate?: string }) {
   const toast = useToast();
-  const [template, setTemplate] = useState("custom");
-  const [form, setForm] = useState({ title: "", recipientName: "", recipientEmail: "", dueDate: "", message: "" });
-  const [rows, setRows] = useState<Row[]>([blank()]);
+  // Opened from the template library ("Use this template"): start with that checklist.
+  // General templates are already in the list; firm templates (f:…) are added to it.
+  const [extra] = useState<RequestTemplate | null>(() => {
+    const t = initialTemplate?.startsWith("f:") ? templateByRef(initialTemplate) : undefined;
+    return t ? { ...t, key: `firm_${t.key}` } : null;
+  });
+  const choices = extra ? [...REQUEST_TEMPLATES, extra] : REQUEST_TEMPLATES;
+  const first = extra ?? (initialTemplate ? REQUEST_TEMPLATES.find((x) => `r:${x.key}` === initialTemplate) : undefined);
+  const [template, setTemplate] = useState(first?.key ?? "custom");
+  const [form, setForm] = useState({ title: first?.title ?? "", recipientName: "", recipientEmail: "", dueDate: "", message: first?.message ?? "" });
+  const [rows, setRows] = useState<Row[]>(() =>
+    first ? first.items.map((it) => ({ label: it.label, note: it.note ?? "", required: it.required !== false, accept: it.accept ?? "any" })) : [blank()],
+  );
   const [verify, setVerify] = useState<Verify>(emailEnabled ? "email" : "code");
   const [expires, setExpires] = useState(30);
   const [autoRemind, setAutoRemind] = useState(emailEnabled);
@@ -29,7 +40,7 @@ export function NewRequestModal({ wid, emailEnabled, onClose, onCreated }: { wid
 
   const pick = (key: string) => {
     setTemplate(key);
-    const t = REQUEST_TEMPLATES.find((x) => x.key === key);
+    const t = choices.find((x) => x.key === key);
     if (!t) {
       setRows([blank()]);
       return;
@@ -116,7 +127,7 @@ export function NewRequestModal({ wid, emailEnabled, onClose, onCreated }: { wid
             Start from a template
           </div>
           <div className="row wrap" style={{ gap: 6 }}>
-            {[{ key: "custom", name: "Custom" }, ...REQUEST_TEMPLATES].map((t) => (
+            {[{ key: "custom", name: "Custom" }, ...choices].map((t) => (
               <button key={t.key} className={`chip rq-chip ${template === t.key ? "active" : ""}`} onClick={() => pick(t.key)}>
                 {t.name}
               </button>
