@@ -8,7 +8,7 @@ import { forbidden, unauthorized, notFound, HttpError } from "./http";
 export const SESSION_COOKIE = "pdftek_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-export type User = { id: string; email: string; name: string; created_at: number; is_guest: boolean; email_verified: boolean };
+export type User = { id: string; email: string; name: string; created_at: number; is_guest: boolean; email_verified: boolean; work?: string | null };
 export type Role = "owner" | "admin" | "member";
 export type Plan = "free" | "pro" | "business";
 export type Workspace = {
@@ -75,7 +75,7 @@ export async function currentUser(): Promise<User | null> {
   const raw = jar.get(SESSION_COOKIE)?.value;
   if (!raw) return null;
   const row = get<Omit<User, "is_guest" | "email_verified"> & { is_guest: number; email_verified_at: number | null; expires_at: number }>(
-    `SELECT u.id, u.email, u.name, u.created_at, u.is_guest, u.email_verified_at, s.expires_at
+    `SELECT u.id, u.email, u.name, u.created_at, u.is_guest, u.email_verified_at, u.work, s.expires_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id = ?`,
     sha256(raw),
@@ -88,6 +88,7 @@ export async function currentUser(): Promise<User | null> {
     created_at: row.created_at,
     is_guest: Boolean(row.is_guest),
     email_verified: Boolean(row.email_verified_at),
+    work: row.work ?? null,
   };
 }
 

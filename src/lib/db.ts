@@ -676,6 +676,8 @@ const ADDED_COLUMNS: [table: string, column: string, ddl: string, backfill?: str
   ["users", "email_verified_at", "INTEGER", "UPDATE users SET email_verified_at = created_at WHERE is_guest = 0"],
   // Supabase Auth user id (see src/lib/supabase.ts).
   ["users", "supabase_id", "TEXT"],
+  // What the person does (landlord, freelancer…), asked at sign-up; tailors the workbench Home.
+  ["users", "work", "TEXT"],
   ["login_tokens", "purpose", "TEXT NOT NULL DEFAULT 'restore'"],
   // Secure document requests.
   ["doc_requests", "verify", "TEXT NOT NULL DEFAULT 'none'"],

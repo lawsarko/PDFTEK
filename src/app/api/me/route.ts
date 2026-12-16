@@ -4,6 +4,7 @@ import { body, json, route, badRequest } from "@/lib/http";
 import { effectivePlan, hashPassword, requireUser, verifyPassword, type Plan } from "@/lib/auth";
 import { SupabaseError, sbPasswordLogin, sbUpdatePassword, supabaseEnabled } from "@/lib/supabase";
 import { SUPABASE_PASSWORD, supabaseHttpError } from "@/lib/identity";
+import { WORK_KINDS } from "@/lib/work";
 
 export const GET = route(async () => {
   const user = await requireUser();
@@ -19,12 +20,14 @@ const Patch = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   currentPassword: z.string().max(200).optional(),
   newPassword: z.string().min(8).max(200).optional(),
+  work: z.enum(WORK_KINDS).optional(),
 });
 
 export const PATCH = route(async (req) => {
   const user = await requireUser();
   const input = await body(req, Patch);
   if (input.name) run("UPDATE users SET name = ? WHERE id = ?", input.name, user.id);
+  if (input.work) run("UPDATE users SET work = ? WHERE id = ?", input.work, user.id);
   if (input.newPassword) {
     const row = get<{ password_hash: string }>("SELECT password_hash FROM users WHERE id = ?", user.id)!;
     if (!input.currentPassword) throw badRequest("Current password is incorrect.");

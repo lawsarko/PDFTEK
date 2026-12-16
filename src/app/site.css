@@ -1008,3 +1008,11 @@ button.fa-kpi:hover { box-shadow: var(--g-elev-2); transform: translateY(-1px); 
 }
 .mk .price-ribbon { background: var(--g-primary); }
 .mk .pass-strip { background: #fff; border-color: var(--g-outline); }
+
+/* Sign-up: "What do you do?" */
+.auth-work { border: 0; padding: 0; margin: 0; min-width: 0; }
+.auth-work legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: var(--text-lo); }
+.auth-work-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.auth-work-opt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; color: var(--text-hi); cursor: pointer; transition: border-color .15s, background .15s; }
+.auth-work-opt:hover { border-color: var(--g-outline); }
+.auth-work-opt.on { border-color: var(--g-primary); background: var(--g-primary-container); color: var(--g-on-primary-container); font-weight: 500; }

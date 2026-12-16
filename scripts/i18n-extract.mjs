@@ -31,6 +31,7 @@ const SITE_FILES = [
   "src/app/reset/reset-form.tsx",
   "src/app/auth/confirm/confirm.tsx",
   "src/lib/plans.ts",
+  "src/lib/work.ts",
 ];
 
 const ATTRS = new Set(["placeholder", "title", "aria-label", "alt", "label"]);

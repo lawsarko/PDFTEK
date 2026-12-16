@@ -8,78 +8,90 @@
    ===================================================================================== */
 
 .wb2 {
-  --wb-bg: #f8f5f2;
+  /* Light: "Daylight Studio" (warm paper, ink-black type, orange accent, teal AI). */
+  --wb-bg: #f6f4ee;
   --wb-surf: #ffffff;
-  --wb-low: #fbf6f2;
-  --wb-cont: #f3ece6;
-  --wb-high: #ece3dc;
-  --wb-line: #e6dbd2;
-  --wb-line2: #efe6df;
-  --wb-chipline: #cdbfb5;
-  --wb-txt: #1f1a17;
-  --wb-txt2: #52443b;
-  --wb-txt3: #7a6c62;
-  --wb-p: #b84a0b;
+  --wb-low: #fbfaf7;
+  --wb-cont: #f1eee7;
+  --wb-high: #e7e4dc;
+  --wb-line: #e2ded4;
+  --wb-line2: #ebe8e0;
+  --wb-chipline: #d8d4c9;
+  --wb-txt: #121212;
+  --wb-txt2: #3d3d3d;
+  --wb-txt3: #6f6d67;
+  --wb-p: #d94a0b;
   --wb-on-p: #ffffff;
-  --wb-sc: #fbe3d4;
-  --wb-onsc: #3d2417;
-  --wb-pc: #ffdbc9;
-  --wb-onpc: #5c1f00;
-  --wb-tc: #cdeec4;
-  --wb-ontc: #0f3a12;
-  --wb-ai-a: #ede1ff;
-  --wb-ai-b: #ffe5d6;
-  --wb-ai-ink: #3b1e6b;
-  --wb-hover: rgba(31, 26, 23, 0.06);
-  --wb-e1: 0 1px 2px rgba(60, 36, 20, .12), 0 1px 3px 1px rgba(60, 36, 20, .06);
-  --wb-e2: 0 1px 2px rgba(60, 36, 20, .14), 0 3px 8px 2px rgba(60, 36, 20, .08);
-  --wb-e3: 0 4px 12px 3px rgba(60, 36, 20, .1), 0 1px 3px rgba(60, 36, 20, .14);
+  --wb-sc: #fff0e7;
+  --wb-onsc: #7a2a05;
+  --wb-pc: #ffe2d1;
+  --wb-onpc: #6b2300;
+  --wb-tc: #e6f7f5;
+  --wb-ontc: #0b5e57;
+  --wb-ai-a: #dff5f2;
+  --wb-ai-b: #eaf1ff;
+  --wb-ai-ink: #0b5e57;
+  --wb-hover: rgba(18, 18, 18, 0.05);
+  --wb-e1: 0 1px 2px rgba(18, 18, 18, .08), 0 1px 3px 1px rgba(18, 18, 18, .04);
+  --wb-e2: 0 1px 2px rgba(18, 18, 18, .08), 0 6px 16px -4px rgba(18, 18, 18, .1);
+  --wb-e3: 0 12px 32px -8px rgba(18, 18, 18, .18), 0 1px 3px rgba(18, 18, 18, .1);
+  --wb-accent: #f0560c;
+  --wb-good: #15803d;
+  --wb-good-soft: #e9f8ee;
+  --wb-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--wb-display);
   background: var(--wb-bg);
   color: var(--wb-txt);
   font-family: var(--font-body);
   font-size: 14px;
 }
 .wb2[data-theme="dark"] {
-  --wb-bg: #12171e;
-  --wb-surf: #1a2029;
-  --wb-low: #1f2630;
-  --wb-cont: #232b36;
-  --wb-high: #2b3440;
-  --wb-line: #2f3845;
-  --wb-line2: #28303c;
-  --wb-chipline: #3c4655;
-  --wb-txt: #eef0f3;
-  --wb-txt2: #c3c9d3;
-  --wb-txt3: #939cab;
-  --wb-p: #f0884a;
-  --wb-on-p: #1c0d03;
-  --wb-sc: #4a2c1c;
-  --wb-onsc: #ffdbc9;
-  --wb-pc: #6b2d0a;
-  --wb-onpc: #ffdbc9;
-  --wb-tc: #1f4a22;
-  --wb-ontc: #cdeec4;
-  --wb-ai-a: #3a2a5c;
-  --wb-ai-b: #5a3420;
-  --wb-ai-ink: #f1e6ff;
-  --wb-hover: rgba(255, 255, 255, 0.07);
-  --wb-e1: 0 1px 2px rgba(0, 0, 0, .4);
-  --wb-e2: 0 2px 8px rgba(0, 0, 0, .45);
-  --wb-e3: 0 6px 18px rgba(0, 0, 0, .5);
+  /* Dark: "Ink & Ember" (near-black ink, ember orange, violet AI), matching the website. */
+  --wb-bg: #0c0d12;
+  --wb-surf: #12141b;
+  --wb-low: #161922;
+  --wb-cont: #191c26;
+  --wb-high: #222634;
+  --wb-line: rgba(255, 255, 255, .1);
+  --wb-line2: rgba(255, 255, 255, .07);
+  --wb-chipline: rgba(255, 255, 255, .16);
+  --wb-txt: #f3f1ee;
+  --wb-txt2: #c3c4cc;
+  --wb-txt3: #8b8e9a;
+  --wb-p: #ff7a3d;
+  --wb-on-p: #1a0b03;
+  --wb-sc: rgba(255, 106, 43, .14);
+  --wb-onsc: #ffd2bd;
+  --wb-pc: rgba(255, 106, 43, .22);
+  --wb-onpc: #ffd2bd;
+  --wb-tc: rgba(52, 211, 153, .14);
+  --wb-ontc: #a7f3d0;
+  --wb-ai-a: rgba(139, 92, 246, .28);
+  --wb-ai-b: rgba(139, 92, 246, .12);
+  --wb-ai-ink: #e9e1ff;
+  --wb-hover: rgba(255, 255, 255, 0.06);
+  --wb-e1: 0 1px 2px rgba(0, 0, 0, .5);
+  --wb-e2: 0 8px 24px -8px rgba(0, 0, 0, .7);
+  --wb-e3: 0 24px 60px -20px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .06);
+  --wb-accent: #ff6a2b;
+  --wb-good: #34d399;
+  --wb-good-soft: rgba(52, 211, 153, .12);
+  --wb-display: "Sora", "Inter", system-ui, sans-serif;
 }
 /* Dark mode: the app's own dark tokens come back for everything inside and opened from it
    (on the page root for windows, and on the workbench itself, which also carries `.mk`). */
 :root:has(.wb2[data-theme="dark"]), .mk.wb2[data-theme="dark"] {
-  --ink: #10151c;
-  --ink-2: #161d26;
-  --panel: #1b2330;
-  --panel-2: #212a38;
-  --line: #2a3340;
-  --line-soft: #232b38;
-  --line-hi: #3a4556;
+  --ink: #0c0d12;
+  --ink-2: #12141b;
+  --panel: #161922;
+  --panel-2: #1c202b;
+  --line: rgba(255, 255, 255, .1);
+  --line-soft: rgba(255, 255, 255, .07);
+  --line-hi: rgba(255, 255, 255, .18);
   --paper: #f3f0e8;
   --paper-2: #eae6da;
-  --amber: #f0884a;
+  --amber: #ff7a3d;
   --amber-hi: #ffa36b;
   --amber-soft: rgba(240, 136, 74, 0.16);
   --amber-line: rgba(240, 136, 74, 0.45);
@@ -95,7 +107,7 @@
   --bad-soft: rgba(224, 106, 92, 0.14);
   --info: #6ea8e0;
   --info-soft: rgba(110, 168, 224, 0.14);
-  --g-primary: #f0884a;
+  --g-primary: #ff7a3d;
   --g-on-primary: #1c0d03;
   --g-primary-container: #6b2d0a;
   --g-on-primary-container: #ffdbc9;
@@ -103,14 +115,14 @@
   --g-on-secondary-container: #ffdbc9;
   --g-tertiary-container: #1f4a22;
   --g-on-tertiary-container: #cdeec4;
-  --g-surface-low: #1f2630;
-  --g-surface: #232b36;
+  --g-surface-low: #161922;
+  --g-surface: #191c26;
   --g-outline: #6f7c8f;
   --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
-:root:has(.wb2[data-theme="dark"]) body { background: #12171e; color: var(--text-hi); }
-:root:has(.wb2[data-theme="dark"]) * { scrollbar-color: #3a4556 transparent; }
+:root:has(.wb2[data-theme="dark"]) body { background: #0c0d12; color: var(--text-hi); }
+:root:has(.wb2[data-theme="dark"]) * { scrollbar-color: #2b2e39 transparent; }
 :root:has(.wb2[data-theme="dark"]) .modal,
 :root:has(.wb2[data-theme="dark"]) .menu,
 :root:has(.wb2[data-theme="dark"]) .card,
@@ -430,3 +442,73 @@
 .wb2 .app-shell-top .viewer-title { font-family: var(--font-body); font-weight: 500; font-size: 16px; color: var(--wb-txt); }
 .wb2 .app-shell-top .tool-btn { border-radius: 18px; font-family: var(--font-body); font-weight: 500; }
 .wb2 .app-shell-top .icon-btn { width: 38px; height: 38px; border-radius: 50%; }
+
+/* =====================================================================================
+   Studio look (light "Daylight Studio", dark "Ink & Ember"): display type, the New button,
+   Home's Today strip, the "What do you do?" card and quick starts.
+   ===================================================================================== */
+.wb2 .wb-hello, .wb2 .wb-sec h2, .wb2 .wb-fname-text b, .wb2 .wb-aih { font-family: var(--wb-display); }
+.wb2 .wb-hello { font-weight: 800; font-size: 34px; letter-spacing: -.03em; }
+.wb2[data-theme="dark"] .wb-hello { font-weight: 700; }
+.wb2 .wb-sec h2 { font-weight: 700; letter-spacing: -.01em; }
+.wb2 .wb-main { background: var(--wb-bg); }
+.wb2:not([data-theme="dark"]) .wb-main { background-image: radial-gradient(rgba(18, 18, 18, .07) 1px, transparent 1px); background-size: 18px 18px; }
+.wb2 .wb-home { border: 1px solid var(--wb-line2); border-right: 0; border-bottom: 0; }
+.wb2[data-theme="dark"] .wb-home { background: radial-gradient(70% 50% at 100% 0%, rgba(255, 106, 43, .08), transparent 60%), var(--wb-surf); }
+
+/* New: ink button with an orange offset shadow (light); ember gradient with a glow (dark). */
+.wb2 .wb-new { background: #121212; color: #fff; box-shadow: 4px 4px 0 var(--wb-accent); border-radius: 14px; transition: transform .12s, box-shadow .12s; }
+.wb2 .wb-new svg { color: var(--wb-accent); }
+.wb2 .wb-new:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--wb-accent); }
+.wb2[data-theme="dark"] .wb-new { background: linear-gradient(135deg, #ffb347, #ff6a2b); color: #1a0b03; box-shadow: 0 10px 30px -10px rgba(255, 106, 43, .8), inset 0 1px 0 rgba(255, 255, 255, .45); }
+.wb2[data-theme="dark"] .wb-new svg { color: #1a0b03; }
+.wb2[data-theme="dark"] .wb-new:hover { transform: translateY(-1px); box-shadow: 0 14px 36px -10px rgba(255, 106, 43, .95), inset 0 1px 0 rgba(255, 255, 255, .45); }
+.wb2 .wb-ni { border-radius: 12px; }
+.wb2 .wb-ni.on { box-shadow: inset 3px 0 0 var(--wb-accent); }
+.wb2[data-theme="dark"] .wb-btn.filled { background: linear-gradient(135deg, #ffb347, #ff6a2b); border: 0; }
+
+/* Quick starts */
+.wb2 .wb-qc { background: var(--wb-surf); border: 1px solid var(--wb-line); border-radius: 18px; }
+.wb2 .wb-qc:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--wb-txt); border-color: var(--wb-txt); }
+.wb2[data-theme="dark"] .wb-qc { background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015)); }
+.wb2[data-theme="dark"] .wb-qc:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -20px rgba(255, 106, 43, .5); border-color: rgba(255, 106, 43, .5); }
+.wb2 .wb-qc b { font-weight: 600; }
+
+/* Today strip */
+.wb-today { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 22px; }
+.wb-today-loading { height: 132px; border-radius: 18px; background: linear-gradient(90deg, var(--wb-low), var(--wb-cont), var(--wb-low)); background-size: 200% 100%; animation: wbShimmer 1.4s linear infinite; }
+@keyframes wbShimmer { to { background-position: -200% 0; } }
+.wb-tc { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--wb-line); background: var(--wb-surf); color: var(--wb-txt) !important; text-align: left; font: inherit; text-decoration: none !important; cursor: pointer; min-width: 0; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.wb-tc:hover { transform: translateY(-1px); box-shadow: var(--wb-e2); }
+.wb-tc .k { font: 600 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--wb-txt3); }
+.wb-tc .v { font: 800 28px/1.15 var(--wb-display); letter-spacing: -.02em; margin-top: 4px; }
+.wb-tc .d { font-size: 13px; color: var(--wb-txt2); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; }
+.wb-tc .go { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--wb-p); }
+.wb-tc.hot { border-color: color-mix(in srgb, var(--wb-accent) 55%, transparent); background: linear-gradient(160deg, var(--wb-sc), var(--wb-surf) 70%); }
+.wb-tc.ok .v { color: var(--wb-good); }
+.wb2[data-theme="dark"] .wb-tc { background: linear-gradient(170deg, #191c26, #12141b); }
+.wb2[data-theme="dark"] .wb-tc .v { font-weight: 700; }
+.wb2[data-theme="dark"] .wb-tc.hot { border-color: rgba(255, 106, 43, .45); }
+.wb2[data-theme="dark"] .wb-tc.hot::after { content: ""; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: #ff6a2b; filter: blur(50px); opacity: .3; pointer-events: none; }
+.wb2[data-theme="dark"] .wb-tc .go { color: #ffb347; }
+
+/* "What do you do?" */
+.wb-ask { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 10px 14px 18px; margin: 0 0 16px; border-radius: 18px; border: 1px dashed color-mix(in srgb, var(--wb-accent) 60%, transparent); background: var(--wb-sc); }
+.wb-ask > .grow { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+.wb-ask b { font: 700 16px var(--wb-display); color: var(--wb-txt); }
+.wb-ask > .grow span { font-size: 13px; color: var(--wb-txt2); }
+.wb-ask-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.wb-ask .wb-chip { border-radius: 999px; }
+
+@media (max-width: 1280px) {
+  .wb-today { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .wb2 .wb-hello { font-size: 26px; }
+  .wb-today { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px 20px; padding: 0 16px 4px; }
+  .wb-today::-webkit-scrollbar { display: none; }
+  .wb-tc { flex: 0 0 72%; scroll-snap-align: start; }
+  .wb-today-loading { margin: 0 0 20px; }
+  .wb-ask { padding: 14px; }
+  .wb2 .wb-qc:hover { transform: none; box-shadow: none; }
+}

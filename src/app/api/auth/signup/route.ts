@@ -8,6 +8,7 @@ import { assertSeatFree } from "@/lib/billing";
 import type { User } from "@/lib/auth";
 import { sbAdminCreateUser, sbSignUp, supabaseAdminEnabled, supabaseEnabled } from "@/lib/supabase";
 import { SUPABASE_PASSWORD, supabaseHttpError } from "@/lib/identity";
+import { WORK_KINDS } from "@/lib/work";
 
 const Input = z.object({
   name: z.string().trim().min(1).max(80),
@@ -15,6 +16,7 @@ const Input = z.object({
   password: z.string().min(8, "must be at least 8 characters").max(200),
   workspaceName: z.string().trim().max(80).optional(),
   inviteToken: z.string().max(100).optional(),
+  work: z.enum(WORK_KINDS).optional(),
 });
 
 export const POST = route(async (req) => {
@@ -62,6 +64,7 @@ export const POST = route(async (req) => {
   const guest = await currentUser();
   if (guest?.is_guest && !invite) {
     run("UPDATE users SET email = ?, name = ?, password_hash = ?, is_guest = 0 WHERE id = ?", input.email, input.name, identity.passwordHash, guest.id);
+    if (input.work) run("UPDATE users SET work = ? WHERE id = ?", input.work, guest.id);
     const wsId = firstWorkspaceFor(guest.id)!;
     run("UPDATE workspaces SET name = ? WHERE id = ?", input.workspaceName || `${input.name.split(" ")[0]}'s workspace`, wsId);
     logActivity({ workspaceId: wsId, userId: guest.id, action: "created_workspace" });
@@ -70,7 +73,7 @@ export const POST = route(async (req) => {
   }
 
   const userId = id("usr_");
-  insert("users", { id: userId, email: input.email, name: input.name, password_hash: identity.passwordHash, created_at: now() });
+  insert("users", { id: userId, email: input.email, name: input.name, password_hash: identity.passwordHash, created_at: now(), work: input.work ?? null });
 
   let workspaceId: string;
   if (invite) {

@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { TRIAL_DAYS } from "@/lib/plans";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api, errMsg, ApiError } from "@/lib/client/api";
 import { I, Logo, Wordmark } from "./icons";
+import { WORK_KINDS, WORK_OPTIONS, type WorkKind } from "@/lib/work";
 import { useLocalePath, useT } from "./i18n";
 
 const NOTICES: Record<string, string> = {
@@ -46,6 +47,19 @@ export function AuthForm({
     if (params.get("verified") === "0") return t("That confirmation link has expired or was already used. Sign in and we'll send a new one.");
     return null;
   });
+  // "What do you do?" tailors the workbench Home. Audience pages pass it along (?work=landlord).
+  const [work, setWork] = useState<WorkKind | null>(() => {
+    const w = params.get("work");
+    return (WORK_KINDS as readonly string[]).includes(w ?? "") ? (w as WorkKind) : null;
+  });
+  useEffect(() => {
+    if (work) return;
+    try {
+      const w = localStorage.getItem("pdftek-work");
+      if ((WORK_KINDS as readonly string[]).includes(w ?? "")) setWork(w as WorkKind);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState<"no" | "yes" | "sent">("no");
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
@@ -57,7 +71,7 @@ export function AuthForm({
     try {
       const r = await api<{ workspaceId: string | null }>(`/api/auth/${mode}`, {
         method: "POST",
-        json: mode === "login" ? { email: form.email, password: form.password } : { ...form, inviteToken, workspaceName: form.workspaceName || undefined },
+        json: mode === "login" ? { email: form.email, password: form.password } : { ...form, inviteToken, workspaceName: form.workspaceName || undefined, work: work ?? undefined },
       });
       if (inviteToken && mode === "login") {
         const acc = await api<{ workspaceId: string }>(`/api/invites/${inviteToken}`, { method: "POST" });
@@ -133,6 +147,18 @@ export function AuthForm({
             <input id="password" className="input" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "signup" ? 8 : 1} value={form.password} onChange={set("password")} />
             {mode === "signup" && <span className="tiny faint">{t("At least 8 characters.")}</span>}
           </div>
+          {mode === "signup" && !inviteToken && (
+            <fieldset className="field auth-work">
+              <legend>{t("What do you do? (optional)")}</legend>
+              <div className="auth-work-opts">
+                {WORK_OPTIONS.map((o) => (
+                  <button key={o.key} type="button" className={`auth-work-opt ${work === o.key ? "on" : ""}`} aria-pressed={work === o.key} onClick={() => setWork(work === o.key ? null : o.key)}>
+                    <span aria-hidden>{o.icon}</span> {t(o.label)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {mode === "signup" && !inviteToken && (
             <div className="field">
               <label htmlFor="ws">{t("Workspace name (optional)")}</label>

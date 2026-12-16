@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Stage } from "@/lib/audiences";
 
+const WORK_BY_AUDIENCE: Record<string, string> = { landlords: "landlord", freelancers: "freelancer", accountants: "accountant", "small-business": "small-business" };
+
 /** Text is translated on the server and passed in, so the hero arrives in the page's language. */
 export type NxPick = { slug: string; icon: string; label: string; href: string; stage: Stage };
 
@@ -32,6 +34,15 @@ export function NxHero(p: Props) {
   const start = Math.max(0, p.picks.findIndex((x) => x.slug === p.active));
   const [i, setI] = useState(start);
   const [held, setHeld] = useState(!!p.fixed);
+
+  // Remember who this visitor is, so the workbench Home starts with their tools.
+  useEffect(() => {
+    const work = p.active ? WORK_BY_AUDIENCE[p.active] : undefined;
+    if (!work) return;
+    try {
+      localStorage.setItem("pdftek-work", work);
+    } catch {}
+  }, [p.active]);
 
   useEffect(() => {
     if (held || p.picks.length < 2) return;

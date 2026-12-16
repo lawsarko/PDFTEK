@@ -12,6 +12,8 @@ import { DocThumb } from "./thumbs";
 import { ToolArt } from "./tools-panel";
 import { RIBBON, type Act } from "./ribbon";
 import { GlobalSearch } from "./topbar";
+import { WORK_KINDS, WORK_OPTIONS, type WorkKind } from "@/lib/work";
+import type { TodaySummary } from "@/lib/today";
 
 const ACTS: Act[] = RIBBON.flatMap((g) => g.acts);
 const act = (key: string) => ACTS.find((a) => a.key === key)!;
@@ -39,6 +41,128 @@ const KIND: Record<string, [string, string]> = {
 export function FileBadge({ type }: { type: string }) {
   const [label, cls] = KIND[type] ?? [type.toUpperCase().slice(0, 4), "img"];
   return <span className={`wb-ft ${cls}`}>{label}</span>;
+}
+
+type Quick = { key: string; title: string; sub: string };
+/** Quick starts for each answer to "What do you do?". */
+const QUICK_FOR: Partial<Record<WorkKind, Quick[]>> = {
+  landlord: [
+    { key: "request", title: "Request documents", sub: "Applications, IDs and payslips with one link" },
+    { key: "sign", title: "Send a lease", sub: "Out for e-signature, with reminders" },
+    { key: "sign-hub", title: "Lease + deposit link", sub: "Tenants sign and pay in one step" },
+    { key: "scan", title: "Scan", sub: "Receipts and inspection notes to PDF" },
+    { key: "fill", title: "Fill a form", sub: "AI finds and fills every field" },
+    { key: "ask", title: "Ask AI", sub: "What does this lease say? With page cites" },
+  ],
+  freelancer: [
+    { key: "request", title: "Onboard a client", sub: "W-9, brief and assets with one link" },
+    { key: "sign", title: "Send a contract", sub: "Signed on their phone, with reminders" },
+    { key: "sign-hub", title: "Contract + deposit link", sub: "Clients sign and pay in one step" },
+    { key: "invoice", title: "Invoice to Excel", sub: "Line items, tax and totals" },
+    { key: "fill", title: "Fill a form", sub: "W-9 and tax forms with AI" },
+    { key: "edit", title: "Edit PDF", sub: "Change text, add images, highlight" },
+  ],
+  accountant: [
+    { key: "request", title: "Request tax documents", sub: "1040, Schedule C and E checklists" },
+    { key: "statement", title: "Statement to Excel", sub: "Checked against the balances" },
+    { key: "invoice", title: "Invoice to Excel", sub: "Vendor, line items, tax and totals" },
+    { key: "sign", title: "Engagement letter", sub: "Send for e-signature, in order" },
+    { key: "fill", title: "Fill a form", sub: "AI finds and fills every field" },
+    { key: "ask", title: "Ask AI", sub: "Answers with page cites" },
+  ],
+  "small-business": [
+    { key: "request", title: "Onboard a new hire", sub: "Every form in one checklist link" },
+    { key: "sign", title: "Send a contract", sub: "E-signatures with reminders" },
+    { key: "invoice", title: "Invoice to Excel", sub: "Line items, tax and totals" },
+    { key: "fill", title: "Fill a form", sub: "AI finds and fills every field" },
+    { key: "convert-docx", title: "Convert", sub: "PDF to Word, Excel, images and back" },
+    { key: "ask", title: "Ask AI", sub: "Summaries and answers with page cites" },
+  ],
+};
+
+const money = (cents: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: currency.toUpperCase(), maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+  } catch {
+    return `${(cents / 100).toFixed(2)} ${currency.toUpperCase()}`;
+  }
+};
+
+/** What needs attention: signatures waiting, uploads received, requests due and money in. */
+function TodayStrip({ run }: { run: (key: string) => void }) {
+  const { wid } = useWB();
+  const [d, setD] = useState<TodaySummary | null>(null);
+  useEffect(() => {
+    let live = true;
+    api<TodaySummary>(`/api/workspaces/${wid}/today`)
+      .then((r) => live && setD(r))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [wid]);
+  if (!d) return <div className="wb-today wb-today-loading" aria-hidden />;
+  const due = d.due.next;
+  const overdue = due && due.date < new Date().toISOString().slice(0, 10);
+  return (
+    <div className="wb-today" role="region" aria-label="Today">
+      <Link className={`wb-tc ${d.waiting.count ? "hot" : ""}`} href={`/app/${wid}/signatures`}>
+        <span className="k">Waiting to sign</span>
+        <span className="v">{d.waiting.count}</span>
+        <span className="d">{d.waiting.count ? d.waiting.items.map((x) => x.title).join(" · ") : "Nothing out for signature"}</span>
+        <span className="go">{d.waiting.count ? "See who hasn't signed →" : "Send a document to sign →"}</span>
+      </Link>
+      <Link className="wb-tc" href={`/app/${wid}/requests`}>
+        <span className="k">Received this week</span>
+        <span className="v">{d.received.count}</span>
+        <span className="d">{d.received.count ? d.received.items.map((x) => `${x.who}: ${x.title}`).join(" · ") : "No uploads from clients yet"}</span>
+        <span className="go">{d.received.count ? "Review →" : "Request documents →"}</span>
+      </Link>
+      <Link className={`wb-tc ${overdue ? "hot" : ""}`} href={`/app/${wid}/requests`}>
+        <span className="k">{overdue ? "Overdue" : "Due this week"}</span>
+        <span className="v">{d.due.count}</span>
+        <span className="d">{due ? `${due.who}: ${due.title} · ${new Date(`${due.date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : "No requests due in the next 7 days"}</span>
+        <span className="go">{due ? "Send a reminder →" : "See all requests →"}</span>
+      </Link>
+      {d.paid.count ? (
+        <Link className="wb-tc ok" href={`/app/${wid}/signatures`}>
+          <span className="k">Paid this week</span>
+          <span className="v">{money(d.paid.cents, d.paid.currency)}</span>
+          <span className="d">{d.paid.count === 1 ? "1 payment" : `${d.paid.count} payments`} through your signing links and invoices</span>
+          <span className="go">See payments →</span>
+        </Link>
+      ) : (
+        <button className="wb-tc" onClick={() => run("sign-hub")}>
+          <span className="k">Paid this week</span>
+          <span className="v">—</span>
+          <span className="d">Take a deposit or fee when a document is signed</span>
+          <span className="go">Create a signing link →</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** One-time question on Home for people who skipped it at sign-up (or signed in with Google). */
+function WorkAsk({ onPick, onSkip }: { onPick: (w: WorkKind) => void; onSkip: () => void }) {
+  return (
+    <div className="wb-ask" role="region" aria-label="What do you do?">
+      <div className="grow">
+        <b>What do you do?</b>
+        <span>{"We'll put the tools you'll use most at the top."}</span>
+      </div>
+      <div className="wb-ask-opts">
+        {WORK_OPTIONS.map((o) => (
+          <button key={o.key} className="wb-chip" onClick={() => onPick(o.key)}>
+            <span aria-hidden>{o.icon}</span> {o.label}
+          </button>
+        ))}
+      </div>
+      <button className="wb-ibtn" aria-label="Not now" onClick={onSkip}>
+        <I.x size={16} />
+      </button>
+    </div>
+  );
 }
 
 type Filter = "all" | "pdf" | "office" | "scan" | "mine" | `#${string}`;
@@ -128,6 +252,32 @@ export function Home({ run }: { run: (key: string) => void }) {
   const [tagging, setTagging] = useState<Doc | null>(null);
   const [trash, setTrash] = useState<Doc[] | null>(null);
   const [dragOver, setDragOver] = useState(false);
+
+  // "What do you do?": from sign-up, else from the audience page they came from, else asked here once.
+  const isWork = (w: unknown): w is WorkKind => (WORK_KINDS as readonly string[]).includes(String(w));
+  const [work, setWork] = useState<WorkKind | null>(isWork(info.me.work) ? info.me.work : null);
+  const [asking, setAsking] = useState(false);
+  const saveWork = (w: WorkKind) => {
+    setWork(w);
+    setAsking(false);
+    api("/api/me", { method: "PATCH", json: { work: w } }).catch(() => {});
+  };
+  useEffect(() => {
+    if (work) return;
+    try {
+      const w = localStorage.getItem("pdftek-work");
+      if (isWork(w)) return saveWork(w);
+      if (!localStorage.getItem("pdftek-work-asked")) setAsking(true);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const skipAsk = () => {
+    setAsking(false);
+    try {
+      localStorage.setItem("pdftek-work-asked", "1");
+    } catch {}
+  };
+  const quick = (work && QUICK_FOR[work]) || QUICK;
 
   // Phones always get the compact list.
   const [phone, setPhone] = useState(false);
@@ -284,9 +434,11 @@ export function Home({ run }: { run: (key: string) => void }) {
               <span>{greeting()}</span>
               {first && !info.me.is_guest ? <>, {first}</> : null}
             </h1>
-            <p className="wb-hello-sub hide-mobile">Start with a tool, or open a document. Drop files anywhere here to upload them.</p>
+            <p className="wb-hello-sub hide-mobile">{"Here's what needs you today. Drop files anywhere here to upload them."}</p>
+            {asking && <WorkAsk onPick={saveWork} onSkip={skipAsk} />}
+            <TodayStrip run={run} />
             <div className="wb-quick">
-              {QUICK.map((q) => (
+              {quick.map((q) => (
                 <button key={q.key} className="wb-qc" onClick={() => run(q.key)}>
                   <ToolArt act={act(q.key)} size={40} />
                   <b>{q.title}</b>
