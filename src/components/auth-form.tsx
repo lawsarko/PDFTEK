@@ -60,6 +60,11 @@ export function AuthForm({
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Came from a friend's invite link (the cookie is set by the middleware).
+  const [invited, setInvited] = useState(false);
+  useEffect(() => {
+    if (/(?:^|;\s*)pdftek_ref=/.test(document.cookie)) setInvited(true);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState<"no" | "yes" | "sent">("no");
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
@@ -112,6 +117,11 @@ export function AuthForm({
             {mode === "login"
               ? t("Sign in to continue to {plan}. Your subscription is tied to your account, so you can manage it and never lose it.", { plan })
               : t("Create your free account to continue to {plan}. Your subscription is tied to your account, so you can manage it and never lose it.", { plan })}
+          </div>
+        )}
+        {mode === "signup" && invited && !inviteToken && (
+          <div className="notice auth-gift" style={{ margin: "-6px 0 18px" }}>
+            <I.sparkle size={13} /> {t("A friend invited you. Confirm your email after signing up and you both get a free Day Pass: 24 hours of everything in Pro.")}
           </div>
         )}
         {google && !inviteToken && (

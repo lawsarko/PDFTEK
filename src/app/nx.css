@@ -319,3 +319,8 @@
   .nx-ci .tags { width: 100%; flex-direction: row; padding-left: 30px; }
   .nx-lib-grid { grid-template-columns: 1fr; }
 }
+
+/* A visitor from a friend's invite link */
+.nx-chip-gift { text-decoration: none; color: var(--nx-text); border-color: rgba(255, 138, 61, .55); background: linear-gradient(100deg, rgba(255, 138, 61, .18), rgba(255, 61, 110, .10)); box-shadow: 0 0 24px -6px rgba(255, 138, 61, .55); }
+.nx-chip-gift svg { color: var(--nx-ember-2); flex: none; }
+.nx-chip-gift:hover { border-color: var(--nx-ember-2); }

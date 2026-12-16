@@ -9,6 +9,7 @@ import { createDocument, readCurrentPdf, getDocument } from "./documents";
 import { mergePdfs, normalizeToPdf } from "./pdf";
 import { ACCEPT_EXT, ACCEPT_LABEL, type Accept } from "./request-templates";
 import type { Ctx } from "./auth";
+import { refLink } from "./referrals";
 
 /**
  * Secure document requests: ask someone for a checklist of files through a private upload link.
@@ -246,6 +247,8 @@ export async function emailRecipient(r: RequestRow, kind: "new" | "remind" | "re
     cta: { label: "Upload securely", url: requestLink(r.token) },
     replyTo: who.email,
     footer: `Sent by pdftek for ${who.name}. Files you upload go privately to ${who.workspace_name}, no one else.`,
+    // A firm's own clients see the firm's brand only.
+    sentWith: r.client_id ? undefined : refLink(r.created_by, "sent_email"),
   });
 }
 
@@ -303,6 +306,8 @@ export function publicView(r: RequestRow, verified: boolean) {
     expiresAt: r.expires_at,
     locked: !verified,
     lockedUntil: r.locked_until && r.locked_until > now() ? r.locked_until : null,
+    // A firm's own clients see the firm's brand only.
+    sentWith: r.client_id ? null : refLink(r.created_by, "sent_with"),
   };
   if (!verified) return base;
   return { ...base, message: r.message, dueDate: r.due_date, items: items(r.id).map(itemView).map(({ documentId: _d, ...i }) => i) };

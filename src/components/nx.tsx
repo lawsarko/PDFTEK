@@ -38,6 +38,7 @@ export function nxHeroProps(t: T, lp: LP, signedIn: boolean, audience?: Audience
     fixed: !!audience,
     proof: [t("Encrypted connections (HTTPS)"), t("ESIGN and eIDAS signatures"), t("Works on any phone"), t("{n} languages", { n: LOCALES.length })],
     labels: { askAi: t("ASK AI"), progress: t("Progress") },
+    invited: signedIn ? undefined : t("A friend invited you: sign up and you both get a free Day Pass"),
   };
 }
 

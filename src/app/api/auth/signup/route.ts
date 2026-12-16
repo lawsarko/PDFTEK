@@ -9,6 +9,7 @@ import type { User } from "@/lib/auth";
 import { sbAdminCreateUser, sbSignUp, supabaseAdminEnabled, supabaseEnabled } from "@/lib/supabase";
 import { SUPABASE_PASSWORD, supabaseHttpError } from "@/lib/identity";
 import { WORK_KINDS } from "@/lib/work";
+import { claimReferralFromCookie } from "@/lib/referrals";
 
 const Input = z.object({
   name: z.string().trim().min(1).max(80),
@@ -69,6 +70,7 @@ export const POST = route(async (req) => {
     run("UPDATE workspaces SET name = ? WHERE id = ?", input.workspaceName || `${input.name.split(" ")[0]}'s workspace`, wsId);
     logActivity({ workspaceId: wsId, userId: guest.id, action: "created_workspace" });
     await finish(guest.id);
+    await claimReferralFromCookie(guest.id);
     return json({ ok: true, workspaceId: wsId, confirmEmail: !identity.verified });
   }
 
@@ -87,5 +89,7 @@ export const POST = route(async (req) => {
   }
   await createSession(userId, req.headers.get("user-agent"));
   await finish(userId);
+  // Someone joining a team from an invitation wasn't brought by a friend's link.
+  if (!invite) await claimReferralFromCookie(userId);
   return json({ ok: true, workspaceId, confirmEmail: !identity.verified });
 });

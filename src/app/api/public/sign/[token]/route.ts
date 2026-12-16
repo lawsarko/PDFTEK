@@ -6,6 +6,7 @@ import { rateLimit } from "@/lib/auth";
 import { finalizeSignature, inviteSigner, type FieldRow, type SignatureRequestRow, type SignerRow } from "@/lib/signing";
 import { logActivity, notify } from "@/lib/activity";
 import { formatMoney } from "@/lib/esign";
+import { refLink } from "@/lib/referrals";
 
 type P = { params: Promise<{ token: string }> };
 
@@ -50,6 +51,7 @@ export const GET = route<P>(async (_req, { params }) => {
     signer: { name: signer.name, email: signer.email, status: signer.status === "pending" ? "viewed" : signer.status },
     waitingFor: blockedBy(req, signer),
     signers: others,
+    sentWith: refLink(req.created_by, "sent_with"),
     fields: fields.map((f) => ({ id: f.id, page: f.page, x: f.x, y: f.y, w: f.w, h: f.h, kind: f.kind })),
     // A fee collected through a signing link (paid after signing).
     payment: signer.payment_status

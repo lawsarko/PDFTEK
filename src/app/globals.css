@@ -1328,3 +1328,28 @@ body:has(.save-backdrop) .toasts { bottom: auto; top: calc(14px + env(safe-area-
 .card .price.featured { transform: none; }
 @media (max-width: 900px) { .card .price-grid.price-grid-3 { grid-template-columns: 1fr; } }
 .pro-tag.free-left { background: var(--good); color: #fff; text-transform: uppercase; }
+
+/* "Sent with pdftek" on signing and upload pages */
+.sw-line { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 14px; font-size: 12px; color: var(--slate); text-decoration: none; flex-wrap: wrap; }
+.sw-line b { color: var(--text-hi); letter-spacing: .02em; }
+.sw-line .sw-cta { color: var(--amber); }
+.sw-line:hover .sw-cta { text-decoration: underline; }
+.sw-card { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 14px 14px 12px; border-radius: 12px; text-decoration: none; color: inherit; border: 1px solid var(--amber-line); background: linear-gradient(135deg, var(--amber-soft), transparent 70%); transition: transform .15s ease, box-shadow .15s ease; }
+.sw-card:hover { transform: translateY(-1px); box-shadow: 0 8px 22px -12px var(--amber); }
+.sw-mark { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #121318; }
+.sw-txt { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 1.45; color: var(--slate); min-width: 0; }
+.sw-txt b { color: var(--text-hi); font-size: 13.5px; }
+.sw-go { flex: none; color: var(--amber); margin-left: auto; }
+
+/* Settings → Invite friends */
+.ref-card { position: relative; overflow: hidden; }
+.ref-card > :not(.ref-glow) { position: relative; }
+.ref-glow { position: absolute; right: -80px; top: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, var(--amber-soft), transparent 70%); pointer-events: none; }
+.ref-h { font-size: 22px; margin: 6px 0 8px; letter-spacing: -.01em; }
+.ref-link { display: flex; gap: 8px; }
+.ref-link .input { flex: 1; min-width: 0; font-size: 13px; }
+.ref-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ref-stats > div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.ref-stats b { font-size: 22px; color: var(--text-hi); font-variant-numeric: tabular-nums; }
+.ref-stats span { font-size: 12px; color: var(--slate); }
+@media (max-width: 560px) { .ref-link { flex-direction: column; } .ref-stats b { font-size: 18px; } }

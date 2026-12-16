@@ -4,6 +4,7 @@ import { api, errMsg } from "@/lib/client/api";
 import { I, Logo, Wordmark } from "@/components/icons";
 import { ACCEPT_EXT, type Accept } from "@/lib/request-templates";
 import { ScanButton } from "@/components/scan";
+import { SentWith } from "@/components/sent-with";
 
 type Item = {
   id: string;
@@ -28,6 +29,7 @@ type Info = {
   expiresAt: number | null;
   locked: boolean;
   lockedUntil: number | null;
+  sentWith?: string | null;
   message?: string;
   dueDate?: string | null;
   items?: Item[];
@@ -136,6 +138,7 @@ export function RequestUpload({ token }: { token: string }) {
             <SecurityNote info={info} />
           </>
         ) : null}
+        {info && <SentWith href={info.sentWith} kind="request" done={Boolean(closed && (done || info.status === "complete"))} />}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { api, errMsg } from "@/lib/client/api";
 import { PdfViewer } from "@/components/pdf-viewer";
 import { SignaturePad } from "@/components/signature-pad";
 import { I, Logo, Wordmark } from "@/components/icons";
+import { SentWith } from "@/components/sent-with";
 import { Modal } from "@/components/modal";
 
 type Field = { id: string; page: number; x: number; y: number; w: number; h: number; kind: "signature" | "initials" | "date" | "name" | "text" };
@@ -18,6 +19,7 @@ type Info = {
   signer: { name: string; email: string; status: string };
   waitingFor: string | null;
   signers: { name: string; status: string }[];
+  sentWith?: string | null;
   fields: Field[];
   /** A payment collected after signing (signing links that charge a fee). */
   payment: { status: string; amount: string; description: string } | null;
@@ -223,6 +225,7 @@ export function SignPage({ token }: { token: string }) {
             <div className="tiny faint mt-12">
               <I.shield size={11} /> Your IP address and timestamp are recorded in the audit certificate attached to the signed document.
             </div>
+            <SentWith href={info.sentWith} kind="sign" done={done || info.requestStatus === "completed"} />
           </div>
         </aside>
       </div>

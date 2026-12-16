@@ -9,6 +9,7 @@ import { useToast } from "@/components/toast";
 import { CreditPacks, PlanCards, type TrialState } from "@/components/pricing";
 import type { Entitlements } from "@/lib/plans";
 import { IntegrationsTab } from "@/components/integrations";
+import { DigestSwitch, InviteFriends } from "@/components/invite-friends";
 
 type Invite = { id: string; email: string; role: string; token: string; created_at: number };
 const TABS = [
@@ -18,6 +19,7 @@ const TABS = [
   ["billing", "Plan & billing"],
   ["integrations", "Integrations"],
   ["profile", "Profile"],
+  ["invite", "Invite friends"],
 ] as const;
 
 export function Settings({ wid }: { wid: string }) {
@@ -67,6 +69,8 @@ export function Settings({ wid }: { wid: string }) {
               <IntegrationsTab wid={wid} info={info} />
             ) : tab === "profile" ? (
               <Profile info={info} />
+            ) : tab === "invite" ? (
+              <InviteFriends />
             ) : (
               <WorkspaceTab wid={wid} info={info} reload={load} />
             )}
@@ -485,6 +489,7 @@ function Profile({ info }: { info: WorkspaceInfo }) {
           Update password
         </button>
       </div>
+      <DigestSwitch />
     </div>
   );
 }

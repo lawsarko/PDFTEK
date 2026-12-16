@@ -512,3 +512,17 @@
   .wb-ask { padding: 14px; }
   .wb2 .wb-qc:hover { transform: none; box-shadow: none; }
 }
+
+/* Home: invite-a-friend card */
+.mk.wb2 .wb-invite { display: flex; align-items: center; gap: 14px; padding: 14px 10px 14px 14px; margin: 18px 0 4px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--wb-accent) 35%, var(--wb-line, transparent)); background: linear-gradient(110deg, color-mix(in srgb, var(--wb-accent) 12%, var(--wb-sc)), var(--wb-sc) 60%); }
+.mk.wb2 .wb-invite > .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mk.wb2 .wb-invite b { font: 700 15px var(--wb-display); color: var(--wb-txt); }
+.mk.wb2 .wb-invite > .grow span { font-size: 13px; color: var(--wb-txt2); }
+.mk.wb2 .wb-invite-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--wb-accent), color-mix(in srgb, var(--wb-accent) 55%, #ff3d6e)); box-shadow: 0 6px 18px -8px var(--wb-accent); }
+.mk.wb2 .wb-invite-go { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; text-decoration: none; color: var(--wb-accent); border: 1px solid color-mix(in srgb, var(--wb-accent) 45%, transparent); }
+.mk.wb2 .wb-invite-go:hover { background: color-mix(in srgb, var(--wb-accent) 12%, transparent); }
+@media (max-width: 640px) {
+  .mk.wb2 .wb-invite { flex-wrap: wrap; }
+  .mk.wb2 .wb-invite > .grow { flex: 1 1 calc(100% - 100px); }
+  .mk.wb2 .wb-invite-go { order: 5; margin-left: 52px; }
+}

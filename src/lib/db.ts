@@ -662,6 +662,18 @@ CREATE TABLE IF NOT EXISTS feedback (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS feedback_created ON feedback(created_at);
+
+-- Invite-a-friend: who brought whom, and when both got their Day Pass.
+CREATE TABLE IF NOT EXISTS referrals (
+  id TEXT PRIMARY KEY,
+  referrer_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  referee_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  source TEXT,
+  created_at INTEGER NOT NULL,
+  rewarded_at INTEGER,
+  outcome TEXT
+);
+CREATE INDEX IF NOT EXISTS referrals_referrer ON referrals(referrer_id);
 `;
 
 /** Columns added after the first release; created on startup when missing. */
@@ -678,6 +690,12 @@ const ADDED_COLUMNS: [table: string, column: string, ddl: string, backfill?: str
   ["users", "supabase_id", "TEXT"],
   // What the person does (landlord, freelancer…), asked at sign-up; tailors the workbench Home.
   ["users", "work", "TEXT"],
+  // Invite-a-friend code (pdftek.com/?ref=…), made the first time it's needed.
+  ["users", "ref_code", "TEXT"],
+  // Weekly summary email: 1 = turned off; when the last one went out; the unsubscribe link's key.
+  ["users", "digest_off", "INTEGER NOT NULL DEFAULT 0"],
+  ["users", "digest_sent_at", "INTEGER"],
+  ["users", "digest_token", "TEXT"],
   ["login_tokens", "purpose", "TEXT NOT NULL DEFAULT 'restore'"],
   // Secure document requests.
   ["doc_requests", "verify", "TEXT NOT NULL DEFAULT 'none'"],
@@ -756,6 +774,8 @@ function open(): DatabaseSync {
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_supabase_id ON users(supabase_id) WHERE supabase_id IS NOT NULL");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_firm_slug ON workspaces(firm_slug) WHERE firm_slug IS NOT NULL");
   db.exec("CREATE INDEX IF NOT EXISTS doc_requests_client ON doc_requests(client_id, created_at)");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_ref_code ON users(ref_code) WHERE ref_code IS NOT NULL");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_digest_token ON users(digest_token) WHERE digest_token IS NOT NULL");
   return db;
 }
 

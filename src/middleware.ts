@@ -12,6 +12,22 @@ const YEAR = 60 * 60 * 24 * 365;
  *    page the visitor came from.
  */
 export function middleware(req: NextRequest) {
+  return rememberInvite(req, handle(req));
+}
+
+/**
+ * Invite links (pdftek.com/?ref=code, and "Sent with pdftek" on signing and upload pages): remember
+ * the first invite for 30 days so the account made later is credited to that person.
+ */
+function rememberInvite(req: NextRequest, res: NextResponse) {
+  const code = req.nextUrl.searchParams.get("ref")?.toLowerCase();
+  if (!code || !/^[a-z0-9]{6,12}$/.test(code) || req.cookies.get("pdftek_ref")) return res;
+  const source = (req.nextUrl.searchParams.get("utm_source") ?? "link").replace(/[^a-z_]/g, "").slice(0, 20) || "link";
+  res.cookies.set("pdftek_ref", `${code}.${source}`, { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax" });
+  return res;
+}
+
+function handle(req: NextRequest): NextResponse {
   const canonical = canonicalRedirect(req);
   if (canonical) return canonical;
 

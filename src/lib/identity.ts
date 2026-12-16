@@ -5,6 +5,7 @@ import { HttpError } from "./http";
 import { createSession, createWorkspace, currentUser, destroyAllSessions, firstWorkspaceFor, mergeGuestInto } from "./auth";
 import { logActivity } from "./activity";
 import { SupabaseError, displayName, type SbUser } from "./supabase";
+import { claimReferralFromCookie } from "./referrals";
 
 /** Marks local users whose password lives in Supabase (never matches a local password check). */
 export const SUPABASE_PASSWORD = "supabase";
@@ -22,6 +23,7 @@ export async function signInSupabaseUser(req: Request, sb: SbUser, opts: { signO
   const guest = current?.is_guest ? current : null;
 
   let userId: string;
+  let isNew = false;
   const linked = get<{ id: string }>("SELECT id FROM users WHERE supabase_id = ?", sb.id);
   const byEmail = linked ? undefined : get<{ id: string; email_verified_at: number | null }>("SELECT id, email_verified_at FROM users WHERE email = ? AND is_guest = 0", email);
 
@@ -43,6 +45,7 @@ export async function signInSupabaseUser(req: Request, sb: SbUser, opts: { signO
   } else if (guest) {
     // The guest becomes a real account: files and purchases stay put.
     userId = guest.id;
+    isNew = true;
     run("UPDATE users SET email = ?, name = ?, supabase_id = ?, password_hash = ?, is_guest = 0 WHERE id = ?", email, name, sb.id, SUPABASE_PASSWORD, userId);
     const wid = firstWorkspaceFor(userId);
     if (wid) {
@@ -51,12 +54,14 @@ export async function signInSupabaseUser(req: Request, sb: SbUser, opts: { signO
     }
   } else {
     userId = id("usr_");
+    isNew = true;
     insert("users", { id: userId, email, name, password_hash: SUPABASE_PASSWORD, supabase_id: sb.id, created_at: now() });
     const wid = createWorkspace(`${name.split(" ")[0]}'s workspace`, userId);
     logActivity({ workspaceId: wid, userId, action: "created_workspace" });
   }
 
   if (confirmed) run("UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?", now(), userId);
+  if (isNew) await claimReferralFromCookie(userId);
   const workspaceId = firstWorkspaceFor(userId) ?? createWorkspace(`${name.split(" ")[0]}'s workspace`, userId);
 
   if (guest && guest.id !== userId) mergeGuestInto(guest.id, workspaceId, userId);

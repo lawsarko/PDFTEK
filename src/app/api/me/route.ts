@@ -21,6 +21,8 @@ const Patch = z.object({
   currentPassword: z.string().max(200).optional(),
   newPassword: z.string().min(8).max(200).optional(),
   work: z.enum(WORK_KINDS).optional(),
+  /** The weekly summary email on or off. */
+  digest: z.boolean().optional(),
 });
 
 export const PATCH = route(async (req) => {
@@ -28,6 +30,7 @@ export const PATCH = route(async (req) => {
   const input = await body(req, Patch);
   if (input.name) run("UPDATE users SET name = ? WHERE id = ?", input.name, user.id);
   if (input.work) run("UPDATE users SET work = ? WHERE id = ?", input.work, user.id);
+  if (input.digest !== undefined) run("UPDATE users SET digest_off = ? WHERE id = ?", input.digest ? 0 : 1, user.id);
   if (input.newPassword) {
     const row = get<{ password_hash: string }>("SELECT password_hash FROM users WHERE id = ?", user.id)!;
     if (!input.currentPassword) throw badRequest("Current password is incorrect.");

@@ -365,6 +365,10 @@ export async function tick() {
       const { sendTrialNotices } = await import("./billing");
       await sendTrialNotices().catch((err) => console.error("[pdftek] trial notices failed", err));
     }
+    const referrals = await import("./referrals");
+    await referrals.grantReferralRewards().catch((err) => console.error("[pdftek] referral rewards failed", err));
+    const digest = await import("./digest");
+    await digest.sendWeeklyDigests().catch((err) => console.error("[pdftek] weekly digest failed", err));
     const due = all<AutomationRow>("SELECT * FROM automations WHERE enabled = 1 AND next_run_at IS NOT NULL AND next_run_at <= ?", now());
     for (const a of due) {
       const trigger = JSON.parse(a.trigger_json) as Trigger;

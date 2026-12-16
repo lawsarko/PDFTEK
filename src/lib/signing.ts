@@ -6,6 +6,7 @@ import { readFile } from "./storage";
 import { addVersion, type DocumentRow, type VersionRow } from "./documents";
 import { logActivity, notifyWorkspace } from "./activity";
 import { sendMail, appUrl } from "./mail";
+import { refLink } from "./referrals";
 
 export type SignatureRequestRow = {
   id: string;
@@ -163,6 +164,7 @@ export async function finalizeSignature(req: SignatureRequestRow) {
       heading: `${req.title} is fully signed`,
       paragraphs: [`All parties have signed. Download the final copy (with audit certificate) using the link below.`, `Document fingerprint (SHA-256): ${sha256(bytes)}`],
       cta: { label: "Download signed PDF", url: appUrl(`/sign/${s.token}`) },
+      sentWith: refLink(req.created_by, "sent_email"),
     });
   }
   import("./automations").then((m) =>
@@ -181,5 +183,6 @@ export async function inviteSigner(req: SignatureRequestRow, s: SignerRow, fromN
       "The link below is unique to you — don't forward it.",
     ],
     cta: { label: "Review & sign", url: appUrl(`/sign/${s.token}`) },
+    sentWith: refLink(req.created_by, "sent_email"),
   });
 }

@@ -165,6 +165,41 @@ function WorkAsk({ onPick, onSkip }: { onPick: (w: WorkKind) => void; onSkip: ()
   );
 }
 
+/** "Give a Day Pass, get a Day Pass": a quiet card on Home, hidden for good once dismissed. */
+function InviteNudge() {
+  const { wid } = useWB();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    try {
+      setShow(localStorage.getItem("pdftek-invite-hide") !== "1");
+    } catch {}
+  }, []);
+  if (!show) return null;
+  const hide = () => {
+    setShow(false);
+    try {
+      localStorage.setItem("pdftek-invite-hide", "1");
+    } catch {}
+  };
+  return (
+    <div className="wb-invite" role="region" aria-label="Invite friends">
+      <span className="wb-invite-ic" aria-hidden>
+        <I.sparkle size={18} />
+      </span>
+      <div className="grow">
+        <b>Give a Day Pass, get a Day Pass</b>
+        <span>Invite a friend to pdftek. When they confirm their email, you both get 24 hours of everything in Pro.</span>
+      </div>
+      <Link className="wb-invite-go" href={`/app/${wid}/settings?tab=invite`} onClick={hide}>
+        Get your link <I.right size={14} />
+      </Link>
+      <button className="wb-ibtn" aria-label="Hide" onClick={hide}>
+        <I.x size={16} />
+      </button>
+    </div>
+  );
+}
+
 type Filter = "all" | "pdf" | "office" | "scan" | "mine" | `#${string}`;
 
 function greeting() {
@@ -446,6 +481,7 @@ export function Home({ run }: { run: (key: string) => void }) {
                 </button>
               ))}
             </div>
+            {!info.me.is_guest && !asking && <InviteNudge />}
           </>
         )}
         <div className="wb-sec">

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Stage } from "@/lib/audiences";
+import { I } from "./icons";
 
 const WORK_BY_AUDIENCE: Record<string, string> = { landlords: "landlord", freelancers: "freelancer", accountants: "accountant", "small-business": "small-business" };
 
@@ -23,6 +24,8 @@ type Props = {
   fixed?: boolean;
   proof: string[];
   labels: { askAi: string; progress: string };
+  /** Shown in place of the kicker to visitors who came from a friend's invite link. */
+  invited?: string;
 };
 
 /**
@@ -34,6 +37,10 @@ export function NxHero(p: Props) {
   const start = Math.max(0, p.picks.findIndex((x) => x.slug === p.active));
   const [i, setI] = useState(start);
   const [held, setHeld] = useState(!!p.fixed);
+  const [invited, setInvited] = useState(false);
+  useEffect(() => {
+    if (p.invited && /(?:^|;\s*)pdftek_ref=/.test(document.cookie)) setInvited(true);
+  }, [p.invited]);
 
   // Remember who this visitor is, so the workbench Home starts with their tools.
   useEffect(() => {
@@ -65,10 +72,17 @@ export function NxHero(p: Props) {
       <div className="nx-glow v" aria-hidden />
       <div className="nx-hero-inner">
         <div className="nx-copy">
-          <span className="nx-chip">
-            <b aria-hidden />
-            {p.kicker}
-          </span>
+          {invited && p.invited ? (
+            <Link className="nx-chip nx-chip-gift" href="/signup">
+              <I.sparkle size={13} />
+              {p.invited}
+            </Link>
+          ) : (
+            <span className="nx-chip">
+              <b aria-hidden />
+              {p.kicker}
+            </span>
+          )}
           <h1 className="nx-h1">
             {p.h1} <em>{p.emphasis}</em>
           </h1>
