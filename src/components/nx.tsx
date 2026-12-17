@@ -7,17 +7,11 @@ type T = (s: string, v?: Record<string, string | number>) => string;
 type LP = (p: string) => string;
 
 const stageT = (t: T, s: Stage): Stage => ({
-  ...s,
-  title: t(s.title),
-  metaLine: t(s.metaLine),
-  items: s.items.map((x) => ({ ...x, label: t(x.label), note: t(x.note) })),
-  docTitle: t(s.docTitle),
-  signerLabel: t(s.signerLabel),
+  requestAlt: t(s.requestAlt),
+  docAlt: t(s.docAlt),
   signedNote: t(s.signedNote),
-  aiQuestion: t(s.aiQuestion),
-  aiAnswer: t(s.aiAnswer),
-  toastTitle: t(s.toastTitle),
-  toastNote: t(s.toastNote),
+  aiAlt: t(s.aiAlt),
+  extraAlt: t(s.extraAlt),
 });
 
 /** Props for the dark hero, translated. Without an audience it's the homepage version. */
@@ -37,7 +31,7 @@ export function nxHeroProps(t: T, lp: LP, signedIn: boolean, audience?: Audience
     active: audience?.slug,
     fixed: !!audience,
     proof: [t("Encrypted connections (HTTPS)"), t("ESIGN and eIDAS signatures"), t("Works on any phone"), t("{n} languages", { n: LOCALES.length })],
-    labels: { askAi: t("ASK AI"), progress: t("Progress") },
+    labels: { askAi: t("ASK AI") },
     invited: signedIn ? undefined : t("A friend invited you: sign up and you both get a free Day Pass"),
   };
 }

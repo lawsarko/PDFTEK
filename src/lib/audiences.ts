@@ -5,19 +5,16 @@
  * statements and invoices to Excel, and Ask AI with page citations.
  */
 
-export type StageItem = { label: string; note: string; done: boolean };
+/**
+ * The hero's product scene: real screenshots from the app (public/hero/<slug>/*.webp, made by
+ * scripts/help/hero.cjs). These strings are their alt text, plus the "signed" chip.
+ */
 export type Stage = {
-  title: string;
-  metaLine: string;
-  items: StageItem[];
-  docTitle: string;
-  signerLabel: string;
+  requestAlt: string;
+  docAlt: string;
   signedNote: string;
-  aiQuestion: string;
-  aiAnswer: string;
-  toastTitle: string;
-  toastNote: string;
-  toastIcon: string;
+  aiAlt: string;
+  extraAlt: string;
 };
 
 export type Audience = {
@@ -55,22 +52,11 @@ export const AUDIENCES: Audience[] = [
     emphasis: "handled.",
     lead: "Send one link for the application, ID and payslips. Get the lease signed on any phone and take the deposit in the same step. Then ask AI what any lease says.",
     stage: {
-      title: "Tenant application · 14 Oak St",
-      metaLine: "Sent to Jordan Reyes · 2 days ago",
-      items: [
-        { label: "Photo ID", note: "uploaded", done: true },
-        { label: "Last 3 payslips", note: "uploaded", done: true },
-        { label: "Rental application form", note: "signed", done: true },
-        { label: "Landlord reference", note: "reminder tomorrow", done: false },
-      ],
-      docTitle: "Residential Lease Agreement",
-      signerLabel: "Tenant signature",
-      signedNote: "Signed 2 min ago",
-      aiQuestion: "Does the income cover 3× the rent?",
-      aiAnswer: "Yes. Payslips show $4,180 a month, 3.3× the $1,250 rent. The name matches the ID.",
-      toastTitle: "$1,250 paid",
-      toastNote: "Security deposit · on signing",
-      toastIcon: "$",
+      requestAlt: "Tenant application for 14 Oak St in pdftek: photo ID, payslips and the rental application received, landlord reference waiting",
+      docAlt: "Residential lease for 14 Oak St, signed by the tenant",
+      signedNote: "Signed 4 min ago",
+      aiAlt: "Ask AI answers that net pay of $4,180 a month is 3.3 times the $1,250 rent, citing the payslips",
+      extraAlt: "Paid this week: $1,250, the deposit paid through a signing link",
     },
     swaps: [
       { wasText: "Chasing payslips over text and email", nowText: "One upload link with a checklist and automatic reminders" },
@@ -103,22 +89,11 @@ export const AUDIENCES: Audience[] = [
     emphasis: "handled.",
     lead: "Collect the W-9 and brief, send the contract, take the deposit when it's signed and get back to the work you're paid for.",
     stage: {
-      title: "New client onboarding · Brightside Studio",
-      metaLine: "Sent to Maya Chen · yesterday",
-      items: [
-        { label: "W-9", note: "uploaded", done: true },
-        { label: "Project brief", note: "uploaded", done: true },
-        { label: "Design services agreement", note: "signed", done: true },
-        { label: "Brand assets", note: "due Friday", done: false },
-      ],
-      docTitle: "Design Services Agreement",
-      signerLabel: "Client signature",
+      requestAlt: "New client onboarding for Brightside Studio in pdftek: W-9, project brief and logo files received, brand guidelines waiting",
+      docAlt: "Design services agreement, signed by the client",
       signedNote: "Signed 4 min ago",
-      aiQuestion: "What are the payment terms?",
-      aiAnswer: "50% upfront, the rest net 15 after delivery. Two revision rounds are included.",
-      toastTitle: "$2,400 paid",
-      toastNote: "Project deposit · on signing",
-      toastIcon: "$",
+      aiAlt: "Ask AI explains the payment terms: a $2,400 deposit on signing and the balance 15 days after delivery, citing the contract",
+      extraAlt: "Paid this week: $2,400, the project deposit paid through a signing link",
     },
     swaps: [
       { wasText: "Email threads full of attachments", nowText: "One onboarding link with a checklist and due dates" },
@@ -151,22 +126,11 @@ export const AUDIENCES: Audience[] = [
     emphasis: "handled.",
     lead: "Send each client a checklist, let reminders do the chasing, and turn a year of bank statements into one spreadsheet that reconciles.",
     stage: {
-      title: "Individual tax return (1040) · The Parks",
-      metaLine: "Sent to Dana Park · 5 days ago",
-      items: [
-        { label: "W-2s", note: "uploaded", done: true },
-        { label: "1099-INT and 1099-DIV", note: "uploaded", done: true },
-        { label: "Mortgage interest (1098)", note: "uploaded", done: true },
-        { label: "Last year's return", note: "reminder sent", done: false },
-      ],
-      docTitle: "Engagement Letter 2026",
-      signerLabel: "Client signature",
-      signedNote: "Signed today",
-      aiQuestion: "Do the statements reconcile?",
-      aiAnswer: "Yes. 12 statements, 486 transactions. Every month ties to its opening and closing balance.",
-      toastTitle: "12 statements → 1 sheet",
-      toastNote: "Ready for QuickBooks or Xero",
-      toastIcon: "✓",
+      requestAlt: "Individual tax return request for the Parks in pdftek: W-2s, 1099s and the 1098 received, last year's return waiting",
+      docAlt: "2026 engagement letter, signed by the client",
+      signedNote: "Signed 4 min ago",
+      aiAlt: "Ask AI totals the W-2 income at $148,620 across both employers, citing each W-2",
+      extraAlt: "A bank statement converted to Excel: 8 transactions, reconciled against the opening and closing balances",
     },
     swaps: [
       { wasText: "Clients emailing photos of W-2s", nowText: "A checklist link per client, with reminders until it's complete" },
@@ -199,22 +163,11 @@ export const AUDIENCES: Audience[] = [
     emphasis: "handled.",
     lead: "New hire forms, client contracts and supplier invoices, collected, signed and filed in one place your whole team can use.",
     stage: {
-      title: "New hire paperwork · Sam Lee",
-      metaLine: "Sent to Sam Lee · starts Monday",
-      items: [
-        { label: "Photo ID for I-9", note: "uploaded", done: true },
-        { label: "W-4", note: "filled with AI", done: true },
-        { label: "Direct deposit form", note: "uploaded", done: true },
-        { label: "Signed handbook", note: "due Friday", done: false },
-      ],
-      docTitle: "Offer Letter",
-      signerLabel: "Employee signature",
-      signedNote: "Signed 10 min ago",
-      aiQuestion: "Does the invoice match the PO?",
-      aiAnswer: "Yes. 14 line items, total $3,912.40, matching PO-2291. Payment is due in 30 days.",
-      toastTitle: "Contract signed",
-      toastNote: "Both parties · certificate added",
-      toastIcon: "✓",
+      requestAlt: "New hire paperwork for Sam Lee in pdftek: photo ID, W-4 and direct deposit form received, handbook acknowledgment waiting",
+      docAlt: "Offer letter, signed by the new employee",
+      signedNote: "Signed 4 min ago",
+      aiAlt: "Ask AI confirms the invoice's 14 line items and $3,912.40 total match purchase order PO-2291",
+      extraAlt: "Certificate of completion added to the signed offer letter, with the signer's details and audit trail",
     },
     swaps: [
       { wasText: "New hire forms scattered across inboxes", nowText: "One onboarding link with every form in a checklist" },

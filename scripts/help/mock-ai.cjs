@@ -87,7 +87,45 @@ function answer(j, body) {
 }
 
 const P1 = { type: "page_location", document_index: 0, document_title: "Northwind service agreement.pdf" };
+/** Answers shown in the website hero (scripts/help/hero.cjs), about that script's sample documents. */
+const page = (title, n, text) => ({ type: "page_location", document_index: 0, document_title: title, cited_text: text, start_page_number: n, end_page_number: n + 1 });
+const HERO = [
+  [
+    /income cover/i,
+    [
+      { text: "Yes. Net pay is $4,180.00 on all three payslips", cite: page("Payslips Sep-Nov 2026.pdf", 1, "Net pay 4,180.00") },
+      { text: ", which is 3.3 times the $1,250 rent. The employer, Harbor Logistics Inc., and the name Jordan Reyes match on every payslip", cite: page("Payslips Sep-Nov 2026.pdf", 3, "Employee: Jordan Reyes · Warehouse Supervisor") },
+      { text: "." },
+    ],
+  ],
+  [
+    /payment terms/i,
+    [
+      { text: "A 50% deposit of $2,400 is due when the agreement is signed", cite: page("Design Services Agreement.pdf", 1, "A deposit of 50% ($2,400) is due on signing") },
+      { text: ". The remaining $2,400 is due 15 days after final delivery. Two rounds of revisions are included; extra rounds are billed at $95 an hour", cite: page("Design Services Agreement.pdf", 1, "Two rounds of revisions are included") },
+      { text: "." },
+    ],
+  ],
+  [
+    /W-2 income/i,
+    [
+      { text: "$148,620 in total. Dana Park's W-2 from Fernwood Dental shows $86,400 in wages", cite: page("W-2s 2026 - Dana and Chris Park.pdf", 1, "Wages, tips, other compensation 86,400.00") },
+      { text: " and Chris Park's W-2 from Harbor Realty shows $62,220", cite: page("W-2s 2026 - Dana and Chris Park.pdf", 2, "Wages, tips, other compensation 62,220.00") },
+      { text: ". Federal tax withheld is $19,874 across both." },
+    ],
+  ],
+  [
+    /match the PO/i,
+    [
+      { text: "Yes. All 14 line items and the total of $3,912.40 match purchase order PO-2291", cite: page("Invoice INV-7731 - Cedar Office Supply.pdf", 1, "PO-2291 · Total due $3,912.40") },
+      { text: ". Payment is due in 30 days, on January 16, 2027", cite: page("Invoice INV-7731 - Cedar Office Supply.pdf", 1, "Terms: Net 30 · Due January 16, 2027") },
+      { text: "." },
+    ],
+  ],
+];
+
 function chatAnswer(q) {
+  for (const [re, parts] of HERO) if (re.test(q)) return parts;
   if (/renew in the next|contracts renew|library/i.test(q))
     return [
       { text: "One contract renews soon: " },
