@@ -21,6 +21,7 @@ export function nxHeroProps(t: T, lp: LP, signedIn: boolean, audience?: Audience
     kicker: audience ? t(audience.kicker) : t("For freelancers, landlords and accountants"),
     h1: audience ? t(audience.h1) : t("Your clients' paperwork,"),
     emphasis: audience ? t(audience.emphasis) : t("handled."),
+    typed: [t("converted."), t("edited."), t("signed."), t("understood."), audience ? t(audience.emphasis) : t("handled.")],
     lead: audience
       ? t(audience.lead)
       : t("Collect documents, fill forms, get signatures and get paid. One place, with AI that checks the work, priced for one person."),

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Stage } from "@/lib/audiences";
 import shots from "@/lib/hero-shots.json";
 import { I } from "./icons";
+import { Typewriter } from "./motion";
 
 /** Real screenshots from the app, one set per audience (made by scripts/help/hero.cjs). */
 const SHOTS = shots as unknown as Record<string, Record<string, [number, number]>>;
@@ -36,6 +37,8 @@ type Props = {
   kicker: string;
   h1: string;
   emphasis: string;
+  /** Words the headline types through; the last one is shown first and server-rendered. */
+  typed: string[];
   lead: string;
   primary: { label: string; href: string };
   secondary: { label: string; href: string };
@@ -120,7 +123,7 @@ export function NxHero(p: Props) {
             </span>
           )}
           <h1 className="nx-h1">
-            {p.h1} <em>{p.emphasis}</em>
+            {p.h1} <em><Typewriter className="nx-tw" words={p.typed} /></em>
           </h1>
           <p className="nx-lead">{p.lead}</p>
           <div className="nx-cta">
