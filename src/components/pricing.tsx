@@ -1,0 +1,230 @@
+"use client";
+import { useState } from "react";
+import { PRODUCTS, FREE_LIMITS, FREE_MONTHLY, PRO_SEATS, TRIAL_DAYS, type ProductId, usd } from "@/lib/plans";
+import { startCheckout } from "./paywall";
+import { I } from "./icons";
+import { useToast } from "./toast";
+import { useT } from "./i18n";
+
+function useBuy(workspaceId?: string) {
+  const toast = useToast();
+  const [busy, setBusy] = useState<ProductId | null>(null);
+  const buy = async (p: ProductId) => {
+    setBusy(p);
+    try {
+      await startCheckout(p, workspaceId);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Checkout failed.", "error");
+      setBusy(null);
+    }
+  };
+  return { busy, buy };
+}
+
+type Card = {
+  key: string;
+  name: string;
+  price: string;
+  per?: string;
+  note: string;
+  /** What the list builds on, e.g. "Everything in Free, plus:". */
+  lead: string;
+  features: string[];
+  cta: string;
+  product?: ProductId;
+  href?: string;
+  /** A secondary way in, under the main button (e.g. "or subscribe now"). */
+  alt?: { label: string; product: ProductId };
+  /** Reassurance right under the main button (e.g. "No charge today"). */
+  sub?: string;
+  featured?: boolean;
+};
+
+/** Whether the Pro card offers the free trial (visitors, and accounts that haven't had one). */
+export type TrialState = { state: "offer" } | null;
+
+/**
+ * The plan cards: Free, Pro (always the highlighted choice) and Team, each with its button right
+ * under the price and only the few benefits that decide it. The Day Pass sits in a slim strip
+ * underneath for one-off jobs. Every detail lives in the "Compare plans" table.
+ * `current` shows "Your plan" instead of the button for the plan already active.
+ */
+export function PlanCards({
+  workspaceId,
+  current,
+  yearly: initialYearly = false,
+  trial = null,
+}: {
+  workspaceId?: string;
+  current?: string;
+  yearly?: boolean;
+  trial?: TrialState;
+}) {
+  const { busy, buy } = useBuy(workspaceId);
+  const t = useT();
+
+  const [yearly, setYearly] = useState(initialYearly);
+  const pro = yearly ? PRODUCTS.pro_year : PRODUCTS.pro_month;
+  const proProduct: ProductId = pro === PRODUCTS.pro_year ? "pro_year" : "pro_month";
+  const cards: Card[] = [
+    {
+      key: "free",
+      name: t("Free"),
+      price: "$0",
+      note: t("No account needed to start"),
+      lead: t("Everyday PDF tools:"),
+      features: [
+        t("Convert PDF to and from Word, Excel, PowerPoint and JPG"),
+        t("Merge, split, compress, protect and OCR"),
+        t("Fill and sign forms yourself"),
+        t("{a} tasks a day, {b} with a free account", { a: FREE_LIMITS.guest.tasksPerDay, b: FREE_LIMITS.free.tasksPerDay }),
+        t("Free account: edit {e} PDFs and send {s} for e-signature a month", { e: FREE_MONTHLY.edits, s: FREE_MONTHLY.sends }),
+        t("1 AI form fill and 1 statement to Excel a month with a verified account"),
+      ],
+      cta: t("Start free"),
+      href: "/go/start",
+    },
+    {
+      key: "pro",
+      name: t("Pro"),
+      price: yearly ? usd(Math.round(PRODUCTS.pro_year.cents / 12)) : usd(PRODUCTS.pro_month.cents),
+      per: t("/month"),
+      note: yearly ? t("{price} billed yearly", { price: usd(PRODUCTS.pro_year.cents) }) : t("Billed monthly · cancel anytime"),
+      lead: t("Everything in Free, plus:"),
+      features: [
+        t("Unlimited tasks, files up to 100 MB"),
+        t("Edit any PDF: text, images and true redaction"),
+        t("Send for e-signature, with templates and payment links"),
+        t("400 AI credits a month: Ask AI, translate, statements to Excel"),
+        t("Automations, document requests and up to {n} people", { n: PRO_SEATS }),
+      ],
+      cta: t("Go Pro"),
+      product: proProduct,
+      featured: true,
+      ...(trial?.state === "offer"
+        ? {
+            note: t("{days} days free, then {price}/month", { days: TRIAL_DAYS, price: usd(PRODUCTS.pro_trial.cents) }),
+            cta: t("Try Pro free for {days} days", { days: TRIAL_DAYS }),
+            sub: t("No charge today · cancel anytime"),
+            product: "pro_trial" as ProductId,
+            alt: { label: t("or subscribe now"), product: proProduct },
+          }
+        : {}),
+    },
+    {
+      key: "team",
+      name: t("Team"),
+      price: usd(PRODUCTS.team_month.cents),
+      per: t("/month"),
+      note: t("Unlimited people"),
+      lead: t("Everything in Pro, plus:"),
+      features: [
+        t("Unlimited people in one workspace"),
+        t("Shared library, roles and hand-offs"),
+        t("Bulk send for signature to 500 people"),
+        t("1,500 AI credits a month, shared by the team"),
+      ],
+      cta: t("Start Team"),
+      product: "team_month",
+    },
+  ];
+  return (
+    <div>
+      <div className="billing-toggle" role="tablist" aria-label={t("Billing period")}>
+        <button role="tab" aria-selected={!yearly} className={!yearly ? "on" : ""} onClick={() => setYearly(false)}>
+          {t("Monthly")}
+        </button>
+        <button role="tab" aria-selected={yearly} className={yearly ? "on" : ""} onClick={() => setYearly(true)}>
+          {t("Yearly")} <span className="badge badge-good">{t("4 months free")}</span>
+        </button>
+      </div>
+      <div className="price-grid price-grid-3">
+        {cards.map((c) => {
+          const isCurrent = current === c.key;
+          const lit = !!c.featured;
+          return (
+            <div key={c.key} className={`price ${lit ? "featured" : ""}`}>
+              {lit && <div className="price-ribbon">{t("Most popular")}</div>}
+              <div className="eyebrow" style={lit ? { color: "var(--amber)" } : undefined}>{c.name}</div>
+              <div className="amount">
+                {c.price}
+                {c.per && <span className="small muted" style={{ fontSize: 14, fontWeight: 400 }}> {c.per}</span>}
+              </div>
+              <div className="small muted price-note">{c.note}</div>
+              <div className="price-cta">
+                {isCurrent ? (
+                  <span className="btn btn-lg" style={{ pointerEvents: "none", opacity: 0.7 }}>
+                    <I.check size={14} /> {t("Your plan")}
+                  </span>
+                ) : c.href ? (
+                  <a href={c.href} className={`btn btn-lg ${lit ? "btn-primary" : ""}`}>
+                    {c.cta}
+                  </a>
+                ) : (
+                  <button className={`btn btn-lg ${lit ? "btn-primary" : ""}`} disabled={!!busy} onClick={() => buy(c.product!)}>
+                    {busy === c.product && <span className="spinner" />} {c.cta}
+                  </button>
+                )}
+                {c.sub && !isCurrent && <div className="price-sub">{c.sub}</div>}
+                {c.alt && !isCurrent && (
+                  <button className="price-alt" disabled={!!busy} onClick={() => buy(c.alt!.product)}>
+                    {busy === c.alt.product && <span className="spinner" />} {c.alt.label}
+                  </button>
+                )}
+              </div>
+              <div className="price-lead">{c.lead}</div>
+              <ul>
+                {c.features.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+      <div className="pass-strip">
+        <div className="grow">
+          <b>{t("Need it just once?")}</b>{" "}
+          <span className="muted">
+            {t("The Day Pass gives you everything in Pro for 24 hours, with 50 AI credits. {price}, pay once, nothing renews.", { price: usd(PRODUCTS.pass.cents) })}
+          </span>
+        </div>
+        {current === "pass" ? (
+          <span className="btn" style={{ pointerEvents: "none", opacity: 0.7 }}>
+            <I.check size={14} /> {t("Your plan")}
+          </span>
+        ) : (
+          <button className="btn" disabled={!!busy} onClick={() => buy("pass")}>
+            {busy === "pass" && <span className="spinner" />} {t("Get a Day Pass · {price}", { price: usd(PRODUCTS.pass.cents) })}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Pay-as-you-go credit packs (AI and extra tasks). */
+export function CreditPacks({ workspaceId }: { workspaceId?: string }) {
+  const { busy, buy } = useBuy(workspaceId);
+  const t = useT();
+  const packs: { id: ProductId; tag?: string }[] = [{ id: "credits_250" }, { id: "credits_900", tag: t("Save {p}%", { p: 17 }) }, { id: "credits_3000", tag: t("Save {p}%", { p: 30 }) }];
+  return (
+    <div className="credit-packs">
+      {packs.map(({ id, tag }) => {
+        const p = PRODUCTS[id];
+        return (
+          <button key={id} className="plan-option" disabled={!!busy} onClick={() => buy(id)}>
+            <span className="grow" style={{ textAlign: "left" }}>
+              <span className="row" style={{ gap: 8 }}>
+                <b>{t("{n} credits", { n: p.credits!.toLocaleString() })}</b>
+                {tag && <span className="badge badge-good">{tag}</span>}
+              </span>
+              <span className="tiny muted">{t("{price} per 100 · never expire", { price: usd(Math.round((p.cents / p.credits!) * 1000) / 10) })}</span>
+            </span>
+            <span className="plan-price">{busy === id ? <span className="spinner" /> : usd(p.cents)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
