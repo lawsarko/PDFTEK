@@ -122,6 +122,19 @@ export async function DocTemplatePage({ d }: { d: DocTemplate }) {
         </div>
       </section>
 
+      {d.audience === "landlords" && /lease/.test(d.slug) && (
+        <section className="nx-section">
+          <Link className="mkr-nextcard" href={lp("/lease-agreement-generator")}>
+            <span className="mkr-nextcard-k">{t("Want it written for your state or country?")}</span>
+            <b>{t("Build a lease with local rules")}</b>
+            <span>{t("Answer a few questions and get a ready-to-sign lease with your state's notes, disclosures and addenda, or a link to the official form where the law requires one.")}</span>
+            <span className="mkr-nextcard-go" aria-hidden>
+              →
+            </span>
+          </Link>
+        </section>
+      )}
+
       <section className="nx-section">
         <div className="nx-eyebrow">{t("What's inside")}</div>
         <h2 className="nx-h2">{t("Everything it covers")}</h2>

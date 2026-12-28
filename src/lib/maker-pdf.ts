@@ -25,7 +25,7 @@ const BAD = rgb(0.78, 0.2, 0.18);
 
 const winAnsi = (s: string) => s.replace(/[→]/g, "->").replace(/[^\x20-\x7E -ÿ‘’“”–—•…€]/g, "");
 
-class Doc {
+export class Doc {
   pdf!: PDFDocument;
   page!: PDFPage;
   reg!: PDFFont;
@@ -66,8 +66,9 @@ class Doc {
     const [rs, bs] = r && b ? await Promise.all([subsetFont(r, cps), subsetFont(b, cps)]) : [null, null];
     if (rs && bs) {
       d.pdf.registerFontkit(fontkit);
-      d.reg = await d.pdf.embedFont(rs, { subset: false });
-      d.bold = await d.pdf.embedFont(bs, { subset: false });
+      // No ligatures: pdf-lib would measure "fi" as one glyph and leave a gap in the drawn text.
+      d.reg = await d.pdf.embedFont(rs, { subset: false, features: { liga: false, clig: false } });
+      d.bold = await d.pdf.embedFont(bs, { subset: false, features: { liga: false, clig: false } });
       d.unicode = true;
     } else {
       d.reg = await d.pdf.embedFont(StandardFonts.Helvetica);

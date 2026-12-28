@@ -184,7 +184,8 @@ const SOLUTIONS: Group[] = [
   {
     title: "Free templates",
     items: [
-      { href: "/templates", label: "All checklist templates", sub: "Free PDFs, or send as an upload link", icon: <I.list size={15} /> },
+      { href: "/templates", label: "All templates", sub: "Leases, contracts and checklists", icon: <I.list size={15} /> },
+      { href: "/templates/residential-lease-agreement", label: "Residential lease", icon: <I.file size={15} />, tag: "New" },
       { href: "/templates/rental-application-checklist", label: "Rental application", icon: <I.file size={15} /> },
       { href: "/templates/1040-tax-documents-checklist", label: "1040 tax documents", icon: <I.file size={15} /> },
       { href: "/templates/new-hire-paperwork-checklist", label: "New hire paperwork", icon: <I.file size={15} /> },
@@ -193,6 +194,7 @@ const SOLUTIONS: Group[] = [
   {
     title: "Free makers",
     items: [
+      { href: "/lease-agreement-generator", label: "Lease builder", sub: "For your state or country", icon: <I.sign size={15} />, tag: "New" },
       { href: "/rent-receipt-generator", label: "Rent receipt maker", sub: "One month or a whole year", icon: <I.file size={15} />, tag: "New" },
       { href: "/invoice-generator", label: "Invoice maker", sub: "Totals and tax worked out", icon: <I.table size={15} />, tag: "New" },
       { href: "/property-inspection-report", label: "Inspection report", sub: "Room by room, with photos", icon: <I.camera size={15} />, tag: "New" },

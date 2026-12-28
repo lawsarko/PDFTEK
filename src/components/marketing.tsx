@@ -69,6 +69,7 @@ export async function MarketingFooter() {
         <div className="row gap-24 wrap">
           <Link href={lp("/tools")}>{t("All PDF tools")}</Link>
           <Link href={lp("/templates")}>{t("Free templates")}</Link>
+          <Link href={lp("/lease-agreement-generator")}>{t("Lease builder")}</Link>
           <Link href={lp("/rent-receipt-generator")}>{t("Rent receipt maker")}</Link>
           <Link href={lp("/invoice-generator")}>{t("Invoice maker")}</Link>
           <Link href={lp("/property-inspection-report")}>{t("Inspection report maker")}</Link>

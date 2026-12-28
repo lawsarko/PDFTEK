@@ -71,6 +71,9 @@ export default async function Templates() {
         <div className="nx-eyebrow">{t("Ready to use")}</div>
         <h2 className="nx-h2">{t("Documents you fill in and sign")}</h2>
         <p className="nx-sub">{t("Designed, fillable PDFs. Open one in PDFTEK to fill it in, change the wording and send it for signature, or download it free.")}</p>
+        <p className="nx-sub" style={{ marginTop: 8 }}>
+          <Link href={lp("/lease-agreement-generator")}>{t("Need a lease for a specific state or country? Use the lease builder")} →</Link>
+        </p>
         {DOC_GROUPS.map((g) => (
           <div key={g.key} className="nx-doc-group">
             <h3>{t(g.label)}</h3>

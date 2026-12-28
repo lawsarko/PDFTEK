@@ -5,6 +5,9 @@ import { createDocument } from "@/lib/documents";
 import { MAKER_BY_KIND, MAKER_CURRENCIES, type MakerKind } from "@/lib/makers";
 import { inspectionPdf, invoicePdf, rentReceiptPdf } from "@/lib/maker-pdf";
 import { appUrl } from "@/lib/mail";
+import { leasePdf } from "@/lib/lease-pdf";
+import { buildLease } from "@/lib/lease/lease";
+import { resolvePlace } from "@/lib/lease/places";
 
 type P = { params: Promise<{ kind: string }> };
 
@@ -66,6 +69,53 @@ const Inspection = z.object({
   notes: txt(2000),
 });
 
+const n0 = z.coerce.number().min(0).max(1e10).default(0);
+const Lease = z.object({
+  page: z.enum(["letter", "a4"]).default("letter"),
+  save: z.boolean().default(false),
+  country: z.string().max(4),
+  region: txt(8),
+  city: txt(20),
+  landlord: z.object({ name: txt(160), address: txt(400), contact: txt(200) }),
+  manager: txt(300),
+  tenants: z.array(z.string().max(120)).max(8).default([]),
+  occupants: txt(400),
+  property: z.object({
+    address: txt(400),
+    type: z.enum(["apartment", "house", "room", "other"]).default("apartment"),
+    furnished: z.enum(["no", "partly", "yes"]).default("no"),
+    includes: txt(600),
+    parking: txt(300),
+  }),
+  term: z.object({ kind: z.enum(["fixed", "periodic"]).default("fixed"), start: date, end: date, after: z.enum(["periodic", "end"]).default("periodic"), period: z.enum(["month", "week", "year"]).default("month") }),
+  rent: z.object({
+    amount: n0,
+    currency: z.string().regex(/^[A-Z]{3}$/).default("USD"),
+    per: z.enum(["month", "week", "year"]).default("month"),
+    due: txt(120),
+    pay: txt(300),
+    advance: z.coerce.number().int().min(0).max(60).default(0),
+    firstAmount: z.coerce.number().min(0).max(1e10).nullable().default(null),
+  }),
+  late: z.object({ grace: z.coerce.number().int().min(0).max(60).default(0), fee: n0, feeKind: z.enum(["flat", "percent"]).default("flat"), returned: n0 }),
+  deposit: z.object({ amount: n0, held: txt(300), returnDays: z.coerce.number().int().min(0).max(365).default(0) }),
+  utilities: z.array(z.object({ name: z.string().max(60), payer: z.enum(["landlord", "tenant", "split"]) })).max(20).default([]),
+  rules: z.object({
+    pets: z.enum(["no", "addendum", "ask"]).default("no"),
+    smoking: z.enum(["no", "outside", "yes"]).default("no"),
+    sublet: z.enum(["no", "consent"]).default("no"),
+    guests: z.coerce.number().int().min(0).max(365).default(14),
+    insurance: z.enum(["required", "recommended", "none"]).default("recommended"),
+    entryHours: z.coerce.number().int().min(0).max(720).default(24),
+    noticeDays: z.coerce.number().int().min(0).max(365).default(30),
+  }),
+  addenda: z.object({ pet: z.boolean().default(false), petList: txt(600), petDeposit: n0, petRent: n0, smoke: z.boolean().default(false), bedbugs: z.boolean().default(false), mold: z.boolean().default(false), parking: z.boolean().default(false), shortTerm: z.boolean().default(false) }),
+  lead: z.enum(["na", "after", "before"]).default("na"),
+  leadKnown: txt(600),
+  extra: txt(6000),
+  date: date,
+});
+
 const slugify = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 
 /** Makes a rent receipt, invoice or inspection report PDF. Public: no account needed. */
@@ -88,6 +138,16 @@ export const POST = route<P>(async (req, { params }) => {
     const r = await body(req, Invoice);
     pdf = await invoicePdf(r, footer);
     name = `Invoice ${slugify(r.number) || ""} ${slugify(r.to)}`.replace(/\s+/g, " ").trim();
+    save = r.save;
+  } else if (kind === "lease") {
+    const r = await body(req, Lease);
+    const place = resolvePlace(r.country, r.region || undefined, r.city || undefined);
+    if (!place) throw badRequest("Choose where the home is.");
+    if (place.route === "official") throw badRequest(`Use the official form for ${place.label}: ${place.official?.name ?? ""}.`);
+    if (r.term.kind === "fixed" && r.term.start && r.term.end && r.term.end <= r.term.start) throw badRequest("The lease ends before it starts.");
+    pdf = await leasePdf(buildLease({ ...r, date: r.date || new Date().toISOString().slice(0, 10) }, place), r.page, footer);
+    const who = r.tenants.find((t) => t.trim()) || r.property.address;
+    name = `Lease ${slugify(who)}`.trim();
     save = r.save;
   } else {
     const r = await body(req, Inspection);

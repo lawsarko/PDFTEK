@@ -1,11 +1,11 @@
 /**
- * Free document makers: rent receipts, invoices and property inspection reports. Each is a public
+ * Free document makers: rent receipts, invoices, property inspection reports and leases. Each is a public
  * page (no sign-up) with a form, a live preview and a PDF download; "Open in pdftek" puts the PDF
  * in the visitor's workbench, where it can be signed, sent for signature or sent with a payment link.
  * This file holds the page copy (shared by the pages, sitemap and llms.txt).
  */
 
-export type MakerKind = "rent-receipt" | "invoice" | "inspection";
+export type MakerKind = "rent-receipt" | "invoice" | "inspection" | "lease";
 
 export type Maker = {
   kind: MakerKind;
@@ -125,6 +125,40 @@ export const MAKERS: Maker[] = [
     ],
     next: { href: "/sign-pdf", label: "Get the report signed", body: "Send it to your tenant for e-signature. They sign from any phone, and you get a signed PDF with an audit certificate." },
   },
+  {
+    kind: "lease",
+    slug: "lease-agreement-generator",
+    audience: "landlords",
+    name: "Lease builder",
+    title: "Free lease agreement generator by state and country (PDF)",
+    description:
+      "Build a residential lease for your state or country: answer a few questions and get a clear, ready-to-sign PDF with the right local notes, disclosures and addenda. Where the law requires a government form, we point you to it.",
+    kicker: "Free for landlords · every US state and 12 countries",
+    h1: "A lease that fits",
+    emphasis: "where you rent.",
+    lead: "Pick where the home is, answer plain questions about the people, rent and rules, and get a ready-to-sign lease. pdftek shows the local rules as you go, adds the disclosures your state needs, and tells you when the law requires an official form instead.",
+    steps: [
+      { title: "Choose where the home is", body: "Pick the country, then the state, province or city. You'll see the local rules on deposits, notice and entry as you go." },
+      { title: "Answer the questions", body: "The people, the home, rent and deposit, who pays which utility, pets, smoking and the addenda you want." },
+      { title: "Download or send to sign", body: "Download the PDF, or open it in pdftek to send it for e-signature, with every tenant signing from their phone." },
+    ],
+    tips: [
+      "Name every adult who will live in the home as a tenant, so each of them is responsible for the whole rent.",
+      "Write down who pays each utility. It's the most common argument between landlords and tenants.",
+      "Do a move-in check with photos and both signatures. Our free inspection report maker does this in minutes.",
+      "Local rules change often. Check the rules shown for your area against the official source before you sign.",
+    ],
+    faq: [
+      { question: "Is the lease generator free?", answer: "Yes. Building and downloading the lease is free, with no sign-up and no watermark." },
+      {
+        question: "Does it follow my state's law?",
+        answer: "It shows the main rules for your state, such as deposit limits, return deadlines and notice for entry, with the law they come from, and warns you when an answer goes over a limit. It adds the disclosures we know your state requires. Rules change and local cities add their own, so check them before signing, and ask a lawyer about anything important.",
+      },
+      { question: "Which countries does it cover?", answer: "Every US state and DC, and Canada, the UK, Ireland, Australia, New Zealand, Ghana, Nigeria, Kenya, South Africa, India and the UAE, plus a general lease for anywhere else. Where a government form is required, such as Ontario's standard lease or the standard agreements in Australia, it links you to the official form." },
+      { question: "Is this legal advice?", answer: "No. It's a clear, well-organized starting point, not legal advice. Laws differ by place, so check the local rules and have a lawyer review anything important." },
+    ],
+    next: { href: "/sign-pdf", label: "Get the lease signed", body: "Send it to every tenant for e-signature. They sign from any phone, and you get a signed PDF with an audit certificate." },
+  },
 ];
 
 /** Audience pages that link to each maker. */
@@ -132,6 +166,7 @@ export const MAKER_AUDIENCES: Record<MakerKind, string[]> = {
   "rent-receipt": ["landlords"],
   invoice: ["freelancers", "small-business", "accountants"],
   inspection: ["landlords"],
+  lease: ["landlords"],
 };
 
 export const MAKER_BY_KIND = new Map(MAKERS.map((m) => [m.kind, m]));
