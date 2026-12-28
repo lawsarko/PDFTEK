@@ -10,6 +10,8 @@ import { NxSteps, nxHeroProps } from "@/components/nx";
 import { ToolTile } from "@/components/tool-tile";
 import { AUDIENCES, audienceBySlug } from "@/lib/audiences";
 import { LIBRARY, templateByRef } from "@/lib/template-library";
+import { DOC_TEMPLATES } from "@/lib/doc-templates";
+import { DocCard } from "@/components/doc-template-page";
 import { SEO_TOOL_BY_SLUG, siteUrl } from "@/lib/seo-tools";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { alternatesFor, getI18n } from "@/lib/i18n/server";
@@ -45,6 +47,7 @@ export default async function AudiencePage({ params }: P) {
   const url = `${siteUrl()}${lp(`/for/${a.slug}`)}`;
   const tools = a.tools.map((s) => SEO_TOOL_BY_SLUG.get(s)!).filter(Boolean);
   const makers = MAKERS.filter((m) => (MAKER_AUDIENCES[m.kind] ?? []).includes(a.slug));
+  const docs = DOC_TEMPLATES.filter((d) => d.audience === a.slug);
   const start = user ? "/app" : "/go/start";
 
   return (
@@ -104,6 +107,19 @@ export default async function AudiencePage({ params }: P) {
           </div>
         )}
       </section>
+
+      {docs.length > 0 && (
+        <section className="nx-section">
+          <div className="nx-eyebrow">{t("Ready-to-use documents")}</div>
+          <h2 className="nx-h2">{t("Fill in, sign, done.")}</h2>
+          <p className="nx-sub">{t("Designed, fillable templates. Open one, fill in the blanks, and send it for signature.")}</p>
+          <div className="nx-lib-grid nx-doc-row">
+            {docs.map((d) => (
+              <DocCard key={d.slug} d={d} href={lp(`/templates/${d.slug}`)} t={t} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="nx-section" id="tools">
         <div className="nx-eyebrow">{t("Your toolkit")}</div>

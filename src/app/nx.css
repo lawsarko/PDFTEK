@@ -303,6 +303,33 @@
   .nx-lib-grid { grid-template-columns: 1fr; }
 }
 
+/* Ready-to-use document templates (/templates and /templates/<slug>) */
+.nx-docprev { position: relative; display: block; }
+.nx-docprev img { display: block; width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.nx-docprev .front { position: relative; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .08); }
+.nx-docprev .back { position: absolute; inset: 0; transform: translate(14px, -14px) rotate(2.2deg); opacity: .55; filter: saturate(.6); box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .9); }
+.nx-docprev.lg { max-width: 440px; margin: 0 auto; }
+.nx-docprev.lg.stacked { margin-top: 14px; }
+.nx-docprev-link { display: block; transition: transform .3s; }
+.nx-docprev-link:hover { transform: translateY(-4px); }
+.nx-doc-card .nx-docprev { aspect-ratio: 816 / 600; overflow: hidden; border-radius: 12px; background: #fff; }
+.nx-doc-card .nx-docprev .back { display: none; }
+.nx-doc-card .nx-docprev .front { box-shadow: none; border-radius: 0; }
+.nx-doc-group { margin-top: 30px; }
+.nx-doc-group h3 { font: 600 13px/1 var(--nx-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--nx-text-3); margin: 0; }
+.nx-doc-group .nx-lib-grid { margin-top: 14px; }
+.nx-docfacts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 26px; color: var(--nx-text-3); font-size: 14px; }
+.nx-docfacts b { color: var(--nx-text); font-weight: 600; }
+.nx-doc-row { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+@media (max-width: 700px) {
+  .nx-doc-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .nx-doc-group .nx-lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .nx-doc-card { padding: 8px 8px 12px; border-radius: 16px; }
+  .nx-doc-card b { font-size: 14px; }
+  .nx-doc-card small { font-size: 12px; }
+  .nx-docprev.lg { max-width: 300px; }
+}
+
 /* A visitor from a friend's invite link */
 .nx-chip-gift { text-decoration: none; color: var(--nx-text); border-color: rgba(255, 138, 61, .55); background: linear-gradient(100deg, rgba(255, 138, 61, .18), rgba(255, 61, 110, .10)); box-shadow: 0 0 24px -6px rgba(255, 138, 61, .55); }
 .nx-chip-gift svg { color: var(--nx-ember-2); flex: none; }

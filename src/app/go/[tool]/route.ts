@@ -1,4 +1,8 @@
-import { currentOrGuest } from "@/lib/auth";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { currentOrGuest, rateLimit } from "@/lib/auth";
+import { createDocument } from "@/lib/documents";
+import { docFileName, docTemplate } from "@/lib/doc-templates";
 
 /**
  * Deep links from the marketing menu ("/go/pdf-to-word", "/go/sign", …) straight into the right
@@ -53,6 +57,21 @@ export async function GET(req: Request, { params }: { params: Promise<{ tool: st
       const { workspaceId } = await currentOrGuest(req);
       return go(`/app/${workspaceId}/requests?new=1&template=${encodeURIComponent(tpl)}`);
     }
+  }
+  // "Use this template" on a document template: copy the fillable PDF into the workspace and
+  // open it in Fill form. /go/form?t=rental-application
+  if (tool === "form") {
+    const d = docTemplate(new URL(req.url).searchParams.get("t") ?? "");
+    if (!d) return go("/templates");
+    const { user, workspaceId } = await currentOrGuest(req);
+    try {
+      rateLimit(`template-copy:${user.id}`, 40, 3600_000);
+    } catch {
+      return go(`/app/${workspaceId}`);
+    }
+    const data = await fs.readFile(path.join(process.cwd(), "public", "forms", `${d.slug}.pdf`));
+    const doc = await createDocument({ workspaceId, userId: user.id, name: docFileName(d), data, tags: ["template"] });
+    return go(`/app/${workspaceId}/fill/${doc.id}`);
   }
   const target = TASKS[tool];
   if (target === undefined) return go("/");

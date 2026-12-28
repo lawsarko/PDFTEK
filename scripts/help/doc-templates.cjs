@@ -3,6 +3,9 @@
 //
 //   node scripts/help/doc-templates.cjs [--only rental-application] [--out public/forms] [--png dir]
 //
+// By default writes public/forms/<slug>.pdf, a JPEG preview of every page in public/forms/previews/
+// and src/lib/doc-templates-meta.json (pages and field count for the website).
+//
 // Each design is HTML on fixed US Letter pages. Elements with data-f become real PDF form fields
 // laid exactly over the drawn boxes, named and with a tooltip (TU) so PDFTEK's Fill form asks a
 // plain question for each one. data-t picks the kind: text (default), multi, check, radio, sig.
@@ -18,6 +21,9 @@ const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.resolve(ROOT, arg("--out", "public/forms"));
 const PNG = arg("--png", "");
 const ONLY = arg("--only", "");
+// Previews and meta only when building the site copies.
+const SITE = OUT === path.resolve(ROOT, "public/forms");
+const META = path.join(ROOT, "src/lib/doc-templates-meta.json");
 
 const W = 816, H = 1056; // US Letter at 96 px per inch
 const PT = 72 / 96;
@@ -33,10 +39,34 @@ const h = {
   sec: (n, title, note, body) =>
     `<section><header><b>${n}</b><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ""}</header>${body}</section>`,
   cb: (name, label, tip) => `<span class="opt"><i class="box" data-f="${name}" data-t="check" data-tip="${esc(tip ?? label)}"></i>${esc(label)}</span>`,
+  /** Radio options alone, e.g. inside a sentence: opts = ["Monthly", "Weekly"]. */
+  pick: (name, opts, tip) =>
+    `<span class="opts inline">${opts.map((o) => `<span class="opt"><i class="box round" data-f="${name}" data-t="radio" data-v="${esc(o)}" data-tip="${esc(tip)}"></i>${esc(o)}</span>`).join("")}</span>`,
+  /** A question with one-of-several answers on a row. */
+  choice: (name, q, opts, tip) => `<div class="yn"><span>${esc(q)}</span>${h.pick(name, opts, tip ?? q)}</div>`,
   /** A yes/no question as a radio group. */
   yn: (name, q, tip) =>
     `<div class="yn"><span>${esc(q)}</span><span class="opt"><i class="box round" data-f="${name}" data-t="radio" data-v="Yes" data-tip="${esc(tip ?? q)}"></i>Yes</span><span class="opt"><i class="box round" data-f="${name}" data-t="radio" data-v="No" data-tip="${esc(tip ?? q)}"></i>No</span></div>`,
   sig: (name, label, tip) => `<div class="fd sigfd" style="grid-column:span 6"><i class="sig" data-f="${name}" data-t="sig" data-tip="${esc(tip ?? label)}"></i><label>${esc(label)}</label></div>`,
+  /** The page-1 header: kicker, title, a short line, and optional fields on the right. */
+  top: (kicker, title, sub, right = "") =>
+    `<div class="top"><div><div class="kicker">${esc(kicker)}</div><h1${title.length > 24 ? ' class="long"' : ""}>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div>${right ? `<div class="from grid">${right}</div>` : ""}</div>`,
+  /** Header for pages after the first. With a field name, shows that field again (filled once). */
+  mini: (title, label = "", name = "", tip = "") =>
+    `<div class="mini"><span>${esc(title)}</span>${name ? `<b>${esc(label)} <span class="minif"><i data-f="${name}" data-t="text" data-tip="${esc(tip || label)}"></i></span></b>` : ""}</div>`,
+  /** A blank inside a sentence. */
+  b: (name, tip, w = 120) => `<i class="in" data-f="${name}" data-t="text" data-tip="${esc(tip)}" style="width:${w}px"></i>`,
+  /** A numbered clause; html may hold blanks. */
+  clause: (n, title, html) => `<div class="cl"><h3><span>${n}</span>${esc(title)}</h3>${html}</div>`,
+  /** Clauses in two columns (cols=1 for one). */
+  clauses: (list, cols = 2) => `<div class="cls${cols === 2 ? " two" : ""}">${list.join("")}</div>`,
+  /** A card naming one party, with its fields. */
+  party: (role, body) => `<div class="card party"><div class="cardh">${esc(role)}</div><div class="grid">${body}</div></div>`,
+  /** Side-by-side signature blocks: [[prefix, role, withTitle]]. */
+  signers: (list) =>
+    `<div class="signers">${list
+      .map(([p, role, withTitle]) => `<div class="signer"><div class="cardh">${esc(role)}</div><div class="grid">${h.sig(`${p}_signature`, "Signature", `${role}: signature`).replace("span 6", "span 12")}${h.f(`${p}_printed_name`, "Printed name", { span: withTitle ? 6 : 8, tip: `${role}: printed name` })}${withTitle ? h.f(`${p}_title`, "Title", { span: 3, tip: `${role}: title` }) : ""}${h.f(`${p}_date`, "Date", { span: withTitle ? 3 : 4, tip: `${role}: date signed` })}</div></div>`)
+      .join("")}</div>`,
   /** A table of repeated rows: cols = [[key, header, span]]. */
   table: (prefix, cols, rows, tip) => {
     const head = `<div class="grid th">${cols.map(([, hd, s]) => `<div style="grid-column:span ${s}">${esc(hd)}</div>`).join("")}</div>`;
@@ -57,6 +87,7 @@ body { font: 400 9.5px/1.45 "DocInter", sans-serif; color: #1b1f27; -webkit-prin
 .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
 .top .kicker { font: 600 9px/1 "DocInter"; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
 .top h1 { font: 700 30px/1 "DocInter"; letter-spacing: -.02em; color: var(--ink); }
+.top h1.long { font-size: 25px; white-space: nowrap; }
 .top .sub { margin-top: 6px; color: #5b6170; font-size: 10px; max-width: 360px; }
 .top .from { width: 250px; }
 .mini { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #e3e5ea; font: 600 9px/1 "DocInter"; letter-spacing: .12em; text-transform: uppercase; color: #8a8f9c; }
@@ -83,6 +114,7 @@ section header p { color: #6b7180; font-size: 9px; margin-left: auto; text-align
 .opt { display: inline-flex; align-items: center; gap: 6px; font-size: 9.5px; color: #2b303a; }
 .box { display: inline-block; width: 11px; height: 11px; border: 1.2px solid #8d93a0; border-radius: 2.5px; background: #fff; flex: none; }
 .box.round { border-radius: 50%; }
+.opts.inline { display: inline-flex; gap: 14px; vertical-align: middle; margin: 0 4px; }
 .yn { display: flex; align-items: center; gap: 14px; padding: 5px 0; border-bottom: 1px dashed #e3e5ea; }
 .yn > span:first-child { flex: 1; }
 .note { color: #5b6170; font-size: 8.8px; line-height: 1.5; }
@@ -102,6 +134,24 @@ section header p { color: #6b7180; font-size: 9px; margin-left: auto; text-align
 .list .box { margin-top: 1px; }
 .office { background: #fff; border-style: dashed; }
 .office .fd i { background: var(--soft); }
+.minif { display: inline-block; width: 260px; vertical-align: -6px; }
+.minif i { display: block; height: 18px; border-bottom: 1.2px solid #b9bec8; }
+i.in { display: inline-block; height: 15px; vertical-align: -4px; background: var(--fill); border-bottom: 1px solid #b9bec8; border-radius: 2px 2px 0 0; margin: 0 2px; }
+.cls { display: flex; flex-direction: column; gap: 9px; }
+.cls.two { display: block; column-count: 2; column-gap: 24px; }
+.cls.two .cl { break-inside: avoid; margin-bottom: 9px; }
+.cl h3 { font: 700 9.6px/1.3 "DocInter"; color: var(--ink); margin-bottom: 3px; display: flex; gap: 6px; align-items: baseline; }
+.cl h3 span { color: var(--accent); font-weight: 700; min-width: 12px; }
+.cl p, .cl li { font-size: 8.9px; line-height: 1.62; color: #2f3440; }
+.cl p + p { margin-top: 4px; }
+.cl ul { padding-left: 13px; margin-top: 2px; }
+.parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.party { background: #fff; }
+.signers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+.signer .sigfd i.sig { height: 30px; }
+.lead { font-size: 9.6px; line-height: 1.6; color: #2f3440; }
+.total { display: flex; justify-content: flex-end; }
+.total .grid { width: 300px; }
 .foot { position: absolute; left: 54px; right: 54px; bottom: 26px; display: flex; justify-content: space-between; font-size: 7.8px; color: #9aa0ad; border-top: 1px solid #eceef2; padding-top: 7px; }
 `;
 
@@ -115,7 +165,7 @@ function htmlFor(t) {
   const pages = t.pages(h);
   const n = pages.length;
   const body = pages
-    .map((p, i) => `<div class="page">${p}<div class="foot"><span>${esc(t.footer)} · Page ${i + 1} of ${n}</span><span>Free template · pdftek.com</span></div></div>`)
+    .map((p, i) => `<div class="page">${p}<div class="foot"><span>${esc(t.footer)}${n > 1 ? ` · Page ${i + 1} of ${n}` : ""}</span><span>Free template · pdftek.com</span></div></div>`)
     .join("");
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}:root{--ink:${t.ink};--accent:${t.accent};--fill:${t.fill};--soft:${t.soft}}${CSS}</style></head><body>${body}</body></html>`;
 }
@@ -136,13 +186,17 @@ async function build(browser, t) {
     });
   });
   const pdf = await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true });
+  const ps = await page.$$(".page");
   if (PNG) {
     fs.mkdirSync(PNG, { recursive: true });
-    const ps = await page.$$(".page");
     for (let i = 0; i < ps.length; i++) await ps[i].screenshot({ path: path.join(PNG, `${t.slug}-p${i + 1}.png`) });
   }
+  if (SITE) {
+    fs.mkdirSync(path.join(OUT, "previews"), { recursive: true });
+    for (let i = 0; i < ps.length; i++) await ps[i].screenshot({ path: path.join(OUT, "previews", `${t.slug}-${i + 1}.jpg`), type: "jpeg", quality: 82 });
+  }
   await page.close();
-  return addFields(pdf, t, fields);
+  return { pdf: await addFields(pdf, t, fields), pages: ps.length, fields: new Set(fields.map((f) => f.name)).size };
 }
 
 const tipOf = (f, tip) => f.acroField.dict.set(PDFName.of("TU"), PDFHexString.fromText(tip));
@@ -178,7 +232,7 @@ async function addFields(bytes, t, fields) {
       const tf = form.createTextField(f.name);
       if (f.t === "multi") tf.enableMultiline();
       tf.addToPage(pg, { ...rect, x: rect.x + 2, width: rect.width - 4, ...clear, textColor: rgb(0.07, 0.09, 0.13), font: helv });
-      tf.setFontSize(f.t === "multi" ? 9 : 10);
+      tf.setFontSize(f.t === "multi" ? 9 : f.h < 18 ? 8.5 : 10);
       tipOf(tf, f.tip);
     } else if (f.t === "check") {
       const { pg, rect } = box(f);
@@ -240,12 +294,22 @@ function addSignature(doc, form, page, r, name, tip) {
   if (!list.length) throw new Error("no templates matched");
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+  let failed = 0;
+  const meta = SITE && fs.existsSync(META) ? JSON.parse(fs.readFileSync(META, "utf8")) : {};
   for (const t of list) {
-    const pdf = await build(browser, t);
-    fs.writeFileSync(path.join(OUT, `${t.slug}.pdf`), pdf);
-    console.log(`${t.slug}.pdf  ${(pdf.length / 1024).toFixed(0)} KB`);
+    try {
+      const { pdf, pages, fields } = await build(browser, t);
+      fs.writeFileSync(path.join(OUT, `${t.slug}.pdf`), pdf);
+      meta[t.slug] = { pages, fields, kb: Math.round(pdf.length / 1024) };
+      console.log(`${t.slug}.pdf  ${pages} pages, ${fields} fields, ${(pdf.length / 1024).toFixed(0)} KB`);
+    } catch (e) {
+      failed++;
+      console.error(`FAILED ${e.message || e}`);
+    }
   }
   await browser.close();
+  if (SITE) fs.writeFileSync(META, JSON.stringify(Object.fromEntries(Object.entries(meta).sort()), null, 2) + "\n");
+  if (failed) process.exit(1);
 })().catch((e) => {
   console.error(e.message || e);
   process.exit(1);

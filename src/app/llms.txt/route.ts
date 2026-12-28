@@ -3,6 +3,7 @@ import { FREE_LIMITS, PRO_SEATS, PRODUCTS, TRIAL_CREDITS, TRIAL_DAYS, usd } from
 import { LOCALES, localizePath } from "@/lib/i18n/locales";
 import { AUDIENCES } from "@/lib/audiences";
 import { LIBRARY } from "@/lib/template-library";
+import { DOC_TEMPLATES } from "@/lib/doc-templates";
 import { MAKERS } from "@/lib/makers";
 
 /** llms.txt: a plain summary of the site for AI assistants (https://llmstxt.org). */
@@ -26,6 +27,8 @@ export function GET() {
     ...AUDIENCES.map((a) => `- ${a.navLabel}: ${a.description} ${base}/for/${a.slug}`),
     `- Free document makers, no sign-up (form, live preview, PDF download, or open in pdftek to sign or send):`,
     ...MAKERS.map((m) => `  - ${m.title}: ${base}/${m.slug}`),
+    `- Free ready-to-use document templates (designed, fillable PDFs that open in Fill form and can be sent for e-signature): ${base}/templates#documents`,
+    ...DOC_TEMPLATES.map((d) => `  - ${d.heading}: ${base}/templates/${d.slug} (PDF: ${base}/forms/${d.slug}.pdf)`),
     `- Free document checklist templates (printable PDFs, or sent as secure upload links): ${base}/templates`,
     ...LIBRARY.map((e) => `  - ${e.heading}: ${base}/templates/${e.slug} (PDF: ${base}/templates/${e.slug}/pdf)`),
     `- PDF to Word and PDF to Excel that keep the layout: tables come out as real tables with their borders, merged cells and shading, numbers and dates as real values, and logos and images in place: ${base}/pdf-to-word and ${base}/pdf-to-excel`,

@@ -6,11 +6,13 @@ import { JsonLd } from "@/components/json-ld";
 import { LIBRARY, LIBRARY_CATEGORIES, templateByRef } from "@/lib/template-library";
 import { siteUrl } from "@/lib/seo-tools";
 import { alternatesFor, getI18n } from "@/lib/i18n/server";
+import { DOC_GROUPS, DOC_TEMPLATES } from "@/lib/doc-templates";
+import { DocCard } from "@/components/doc-template-page";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale, lp } = await getI18n();
-  const title = t("Free document checklist templates");
-  const description = t("Free printable checklists for rental applications, tax documents, client onboarding, new hires, loans and insurance claims. Download the PDF, or send any of them as a secure upload link.");
+  const title = t("Free document templates and checklists");
+  const description = t("Free fillable templates for leases, rental applications, freelance contracts, engagement letters, NDAs and more, plus checklists you can send as secure upload links. Fill in, sign and send.");
   return {
     title: { absolute: `${title} | PDFTEK` },
     description,
@@ -32,11 +34,11 @@ export default async function Templates() {
           "@type": "CollectionPage",
           "@id": `${url}#page`,
           url,
-          name: t("Free document checklist templates"),
+          name: t("Free document templates and checklists"),
           inLanguage: info.tag,
           mainEntity: {
             "@type": "ItemList",
-            itemListElement: LIBRARY.map((e, i) => ({ "@type": "ListItem", position: i + 1, url: `${siteUrl()}${lp(`/templates/${e.slug}`)}`, name: t(e.heading) })),
+            itemListElement: [...DOC_TEMPLATES, ...LIBRARY].map((e, i) => ({ "@type": "ListItem", position: i + 1, url: `${siteUrl()}${lp(`/templates/${e.slug}`)}`, name: t(e.heading) })),
           },
         }}
       />
@@ -46,13 +48,16 @@ export default async function Templates() {
         <div className="nx-section nx-lib-head">
           <span className="nx-chip">
             <b aria-hidden />
-            {t("{n} free templates", { n: LIBRARY.length })}
+            {t("{n} free templates", { n: DOC_TEMPLATES.length + LIBRARY.length })}
           </span>
           <h1 className="nx-h1 nx-h1-sm">
-            {t("Checklists for the paperwork")} <em>{t("you chase.")}</em>
+            {t("Templates for the paperwork")} <em>{t("you deal with.")}</em>
           </h1>
-          <p className="nx-lead">{t("Download any checklist as a free PDF, or send it as a secure upload link: clients tick items off from their phone and reminders go out for you.")}</p>
+          <p className="nx-lead">{t("Leases, contracts and engagement letters you fill in, sign and send, plus checklists your clients answer with uploads from their phone.")}</p>
           <nav className="nx-lib-cats" aria-label={t("Categories")}>
+            <a href="#documents" className="nx-tpl">
+              {t("Fill in and sign")}
+            </a>
             {LIBRARY_CATEGORIES.map((c) => (
               <a key={c.key} href={`#${c.key}`} className="nx-tpl">
                 {t(c.label)}
@@ -60,6 +65,28 @@ export default async function Templates() {
             ))}
           </nav>
         </div>
+      </section>
+
+      <section className="nx-section nx-lib-sec" id="documents">
+        <div className="nx-eyebrow">{t("Ready to use")}</div>
+        <h2 className="nx-h2">{t("Documents you fill in and sign")}</h2>
+        <p className="nx-sub">{t("Designed, fillable PDFs. Open one in PDFTEK to fill it in, change the wording and send it for signature, or download it free.")}</p>
+        {DOC_GROUPS.map((g) => (
+          <div key={g.key} className="nx-doc-group">
+            <h3>{t(g.label)}</h3>
+            <div className="nx-lib-grid">
+              {DOC_TEMPLATES.filter((d) => d.audience === g.key).map((d) => (
+                <DocCard key={d.slug} d={d} href={lp(`/templates/${d.slug}`)} t={t} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="nx-section nx-lib-sec">
+        <div className="nx-eyebrow">{t("Checklists")}</div>
+        <h2 className="nx-h2">{t("Checklists for the paperwork you chase")}</h2>
+        <p className="nx-sub">{t("Download any checklist as a free PDF, or send it as a secure upload link: clients tick items off from their phone and reminders go out for you.")}</p>
       </section>
 
       {LIBRARY_CATEGORIES.map((c) => {

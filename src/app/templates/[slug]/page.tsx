@@ -10,16 +10,21 @@ import { audienceBySlug } from "@/lib/audiences";
 import { siteUrl } from "@/lib/seo-tools";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { alternatesFor, getI18n } from "@/lib/i18n/server";
+import { DOC_TEMPLATES, docTemplate } from "@/lib/doc-templates";
+import { DocTemplatePage, docTemplateMetadata } from "@/components/doc-template-page";
 
 type P = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return LIBRARY.map((e) => ({ slug: e.slug }));
+  return [...DOC_TEMPLATES.map((d) => ({ slug: d.slug })), ...LIBRARY.map((e) => ({ slug: e.slug }))];
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const e = librarySlug((await params).slug);
+  const slug = (await params).slug;
+  const d = docTemplate(slug);
+  if (d) return docTemplateMetadata(d);
+  const e = librarySlug(slug);
   if (!e) return {};
   const { t, locale, lp } = await getI18n();
   const title = t(e.title);
@@ -35,7 +40,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 /** One checklist: the items, a free PDF, and "send it as an upload link". */
 export default async function TemplatePage({ params }: P) {
-  const e = librarySlug((await params).slug);
+  const slug = (await params).slug;
+  const d = docTemplate(slug);
+  if (d) return <DocTemplatePage d={d} />;
+  const e = librarySlug(slug);
   const tpl = e && templateByRef(e.ref);
   if (!e || !tpl) notFound();
   const user = await currentUser();
