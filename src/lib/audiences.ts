@@ -37,6 +37,10 @@ export type Audience = {
   /** Request templates that ship with pdftek. */
   templates: string[];
   faq: { question: string; answer: string }[];
+  /** The hero's buttons on this audience's page: they start the job, not just the app. */
+  actions: { primary: { label: string; href: string }; secondary: { label: string; href: string } };
+  /** "Start here" cards straight under the hero. */
+  start: { label: string; sub: string; href: string; icon: string }[];
 };
 
 export const AUDIENCES: Audience[] = [
@@ -76,6 +80,16 @@ export const AUDIENCES: Audience[] = [
       { question: "Are e-signed leases legally binding?", answer: "pdftek records consent, the signer's email, IP address and timestamps, and adds a certificate of completion to the signed PDF. That's the standard evidence for simple electronic signatures under ESIGN and eIDAS. Check local rules for your type of lease." },
       { question: "Can I reuse my own lease?", answer: "Yes. Upload your lease once, place the signature and date fields, and save it as a template. Next time, only the tenant's name and email change." },
     ],
+    actions: {
+      primary: { label: "Send a rental application link", href: "/go/request-documents?template=r:rental" },
+      secondary: { label: "Build a lease", href: "/lease-agreement-generator" },
+    },
+    start: [
+      { label: "Rental application", sub: "Fillable form, ready to sign", href: "/templates/rental-application", icon: "📝" },
+      { label: "Lease builder", sub: "For your state or country", href: "/lease-agreement-generator", icon: "🔑" },
+      { label: "Rent receipts", sub: "One month or a whole year", href: "/rent-receipt-generator", icon: "🧾" },
+      { label: "Move-in inspection", sub: "Room by room, with photos", href: "/property-inspection-report", icon: "📷" },
+    ],
   },
   {
     slug: "freelancers",
@@ -112,6 +126,16 @@ export const AUDIENCES: Audience[] = [
       { question: "Can clients sign without an account?", answer: "Yes. They open the link in their email and sign on any device. You get the signed PDF and a certificate of completion." },
       { question: "Can I take a deposit when the contract is signed?", answer: "Yes. Publish a signing link with a payment: the client signs and pays through your Stripe account in one step." },
       { question: "Will it help at tax time?", answer: "Turn receipts, invoices and bank statements into a spreadsheet that's checked against the totals, and fill forms like the W-9 with AI." },
+    ],
+    actions: {
+      primary: { label: "Send a contract to sign", href: "/go/form?t=freelance-service-agreement" },
+      secondary: { label: "Make an invoice", href: "/invoice-generator" },
+    },
+    start: [
+      { label: "Freelance contract", sub: "Deposit, kill fee, revisions", href: "/templates/freelance-service-agreement", icon: "✍️" },
+      { label: "Project quote", sub: "The client signs to accept", href: "/templates/project-quote", icon: "💬" },
+      { label: "Invoice maker", sub: "Totals and tax worked out", href: "/invoice-generator", icon: "🧾" },
+      { label: "Client onboarding", sub: "Collect what you need by link", href: "/templates/client-onboarding-checklist", icon: "📥" },
     ],
   },
   {
@@ -150,6 +174,16 @@ export const AUDIENCES: Audience[] = [
       { question: "Can I give clients my firm's own portal?", answer: "Yes. Your firm can have its own portal address where clients see their requests and documents in one place." },
       { question: "Can my team work together?", answer: "Yes. Invite your team to a shared workspace with roles, hand documents off and see who's working on what." },
     ],
+    actions: {
+      primary: { label: "Request tax documents", href: "/go/request-documents?template=f:1040" },
+      secondary: { label: "Bank statement to Excel", href: "/go/bank-statement-to-excel" },
+    },
+    start: [
+      { label: "Tax engagement letter", sub: "Scope, fees and deadlines", href: "/templates/tax-engagement-letter", icon: "✍️" },
+      { label: "Client intake form", sub: "Who's filing and what changed", href: "/templates/client-intake-form", icon: "📝" },
+      { label: "1040 documents checklist", sub: "Send it as an upload link", href: "/templates/1040-tax-documents-checklist", icon: "📥" },
+      { label: "Invoices to Excel", sub: "Every line, in one sheet", href: "/go/invoice-to-excel", icon: "📊" },
+    ],
   },
   {
     slug: "small-business",
@@ -186,6 +220,16 @@ export const AUDIENCES: Audience[] = [
       { question: "Can we send one document to many people?", answer: "Yes. Bulk send a document to a whole list, with each person getting their own copy to sign." },
       { question: "Does it work with our cloud storage?", answer: "Yes. Open files from Google Drive, Dropbox or OneDrive and save results back. Your workspace also gets an email address for forwarded attachments." },
       { question: "Is our data safe?", answer: "Files are encrypted in transit, every request is checked against workspace membership, and every version and action is logged." },
+    ],
+    actions: {
+      primary: { label: "Send new-hire paperwork", href: "/go/request-documents?template=r:employee" },
+      secondary: { label: "Make an invoice", href: "/invoice-generator" },
+    },
+    start: [
+      { label: "Contractor agreement", sub: "Hire a 1099 contractor", href: "/templates/independent-contractor-agreement", icon: "🤝" },
+      { label: "Mutual NDA", sub: "One page, both sides protected", href: "/templates/mutual-nda", icon: "🔒" },
+      { label: "Purchase order", sub: "Numbered, with totals", href: "/templates/purchase-order", icon: "📦" },
+      { label: "New hire checklist", sub: "ID, tax forms and bank details", href: "/templates/new-hire-paperwork-checklist", icon: "📥" },
     ],
   },
 ];

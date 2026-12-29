@@ -399,6 +399,22 @@ select.mkr-in option { background: var(--nx-ink-2); color: var(--nx-text); }
 .mkr-addphoto:hover { color: var(--nx-text); border-color: rgba(255, 179, 71, .6); }
 .mkr-more { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
+/* Audience pages: breadcrumb in the hero, "Start here" cards under it */
+.nx-hero-crumbs { margin: 0 0 14px; }
+.nx-start { padding-top: 0 !important; padding-bottom: 28px !important; position: relative; z-index: 2; margin-top: -28px; }
+.nx-start-h { font: 600 12px var(--nx-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--nx-ember-2); margin: 0 0 12px; }
+.nx-start-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.nx-start-card { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--nx-line-2); background: var(--nx-glass); backdrop-filter: blur(10px); color: var(--nx-text) !important; text-decoration: none !important; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.nx-start-card:hover, .nx-start-card:focus-visible { border-color: rgba(255, 106, 43, .55); transform: translateY(-2px); box-shadow: 0 20px 50px -26px rgba(255, 106, 43, .5); }
+.nx-start-card .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; background: rgba(255, 138, 61, .12); }
+.nx-start-card .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nx-start-card b { font: 600 14.5px/1.25 var(--nx-display); }
+.nx-start-card small { font-size: 12.5px; color: var(--nx-text-3); line-height: 1.35; }
+.nx-start-card .go { color: var(--nx-ember-2); transition: transform .2s; }
+.nx-start-card:hover .go { transform: translateX(3px); }
+@media (max-width: 1100px) { .nx-start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .nx-start { margin-top: -12px; } .nx-start-grid { grid-template-columns: 1fr; gap: 10px; } .nx-start-card { padding: 12px 14px; } }
+
 /* lease builder */
 .mkr-lease { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 .mkr-tenant { display: grid; grid-template-columns: minmax(0, 1fr) 30px; gap: 8px; align-items: center; }

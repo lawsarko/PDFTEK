@@ -25,8 +25,16 @@ export function nxHeroProps(t: T, lp: LP, signedIn: boolean, audience?: Audience
     lead: audience
       ? t(audience.lead)
       : t("Collect documents, fill forms, get signatures and get paid. One place, with AI that checks the work, priced for one person."),
-    primary: signedIn ? { label: t("Open your workbench"), href: "/app" } : { label: t("Start free, no card"), href: "/go/start" },
-    secondary: { label: t("See how it works"), href: lp("/help") },
+    // On an audience page the buttons start that audience's main job; the homepage keeps the general ones.
+    primary: audience
+      ? { label: t(audience.actions.primary.label), href: audience.actions.primary.href.startsWith("/go/") ? audience.actions.primary.href : lp(audience.actions.primary.href) }
+      : signedIn
+        ? { label: t("Open your workbench"), href: "/app" }
+        : { label: t("Start free, no card"), href: "/go/start" },
+    secondary: audience
+      ? { label: t(audience.actions.secondary.label), href: audience.actions.secondary.href.startsWith("/go/") ? audience.actions.secondary.href : lp(audience.actions.secondary.href), icon: "✦" }
+      : { label: t("See how it works"), href: lp("/help") },
+    crumb: audience ? { section: t("Solutions"), href: lp("/#who"), here: t(audience.navLabel) } : undefined,
     pickTitle: audience ? t("Not you? I'm a…") : t("I'm a…"),
     picks,
     active: audience?.slug,
@@ -57,6 +65,33 @@ export function NxAudiences({ t, lp }: { t: T; lp: LP }) {
             </ul>
             <span className="nx-aud-go">
               {t("See how it works")} <span aria-hidden>→</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** "Start here": the audience's most-used tools and templates, straight under the hero. */
+export function NxStart({ t, lp, audience }: { t: T; lp: LP; audience: Audience }) {
+  return (
+    <section className="nx-section nx-start" aria-labelledby="nx-start-h">
+      <h2 id="nx-start-h" className="nx-start-h">
+        {t("Start here")}
+      </h2>
+      <div className="nx-start-grid">
+        {audience.start.map((x) => (
+          <Link key={x.href} prefetch={x.href.startsWith("/go/") ? false : undefined} href={x.href.startsWith("/go/") ? x.href : lp(x.href)} className="nx-start-card">
+            <span className="ic" aria-hidden>
+              {x.icon}
+            </span>
+            <span className="tx">
+              <b>{t(x.label)}</b>
+              <small>{t(x.sub)}</small>
+            </span>
+            <span className="go" aria-hidden>
+              →
             </span>
           </Link>
         ))}

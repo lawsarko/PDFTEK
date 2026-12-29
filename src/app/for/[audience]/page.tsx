@@ -6,7 +6,7 @@ import { currentUser } from "@/lib/auth";
 import { MarketingNav, MarketingFooter } from "@/components/marketing";
 import { JsonLd } from "@/components/json-ld";
 import { NxHero } from "@/components/nx-hero";
-import { NxSteps, nxHeroProps } from "@/components/nx";
+import { NxStart, NxSteps, nxHeroProps } from "@/components/nx";
 import { ToolTile } from "@/components/tool-tile";
 import { AUDIENCES, audienceBySlug } from "@/lib/audiences";
 import { LIBRARY, templateByRef } from "@/lib/template-library";
@@ -67,6 +67,7 @@ export default async function AudiencePage({ params }: P) {
       />
       <MarketingNav signedIn={!!user} />
       <NxHero {...nxHeroProps(t, lp, !!user, a)} />
+      <NxStart t={t} lp={lp} audience={a} />
 
       <section className="nx-section">
         <div className="nx-eyebrow">{t("What changes")}</div>

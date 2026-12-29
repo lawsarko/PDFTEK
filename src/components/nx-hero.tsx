@@ -41,7 +41,9 @@ type Props = {
   typed: string[];
   lead: string;
   primary: { label: string; href: string };
-  secondary: { label: string; href: string };
+  secondary: { label: string; href: string; icon?: string };
+  /** Audience pages: "Solutions / Landlords" above the headline. */
+  crumb?: { section: string; href: string; here: string };
   pickTitle: string;
   picks: NxPick[];
   /** The audience page being shown, if any: its button stays selected and its stage never rotates away. */
@@ -117,10 +119,17 @@ export function NxHero(p: Props) {
               {p.invited}
             </Link>
           ) : (
-            <span className="nx-chip">
-              <b aria-hidden />
-              {p.kicker}
-            </span>
+            <>
+              {p.crumb && (
+                <nav className="nx-crumbs nx-hero-crumbs" aria-label="Breadcrumb">
+                  <Link href={p.crumb.href}>{p.crumb.section}</Link> <span aria-hidden>/</span> <span aria-current="page">{p.crumb.here}</span>
+                </nav>
+              )}
+              <span className="nx-chip">
+                <b aria-hidden />
+                {p.kicker}
+              </span>
+            </>
           )}
           <h1 className="nx-h1">
             {p.h1} <em><Typewriter className="nx-tw" words={p.typed} /></em>
@@ -130,8 +139,8 @@ export function NxHero(p: Props) {
             <Link prefetch={false} className="nx-btn primary" href={p.primary.href}>
               {p.primary.label} <span aria-hidden>→</span>
             </Link>
-            <Link className="nx-btn" href={p.secondary.href}>
-              <span aria-hidden>▶</span> {p.secondary.label}
+            <Link prefetch={p.secondary.href.startsWith("/go/") ? false : undefined} className="nx-btn" href={p.secondary.href}>
+              <span aria-hidden>{p.secondary.icon ?? "▶"}</span> {p.secondary.label}
             </Link>
           </div>
           <div className="nx-who">
