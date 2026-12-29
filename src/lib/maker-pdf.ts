@@ -36,6 +36,8 @@ export class Doc {
   readonly h: number;
   readonly m = 50;
   footer: string;
+  /** The top bar's colour: the visitor's brand colour, or pdftek orange. */
+  accent: RGB = EMBER;
 
   constructor(size: PageSize, footer: string) {
     [this.w, this.h] = SIZES[size];
@@ -43,8 +45,9 @@ export class Doc {
   }
 
   /** `sample` is all the text the document may show, so the font keeps just those letters. */
-  static async create(size: PageSize, footer: string, title: string, sample = "") {
+  static async create(size: PageSize, footer: string, title: string, sample = "", opts: { accent?: RGB } = {}) {
     const d = new Doc(size, footer);
+    if (opts.accent) d.accent = opts.accent;
     d.pdf = await PDFDocument.create();
     d.pdf.setTitle(title);
     d.pdf.setProducer("pdftek");
@@ -93,7 +96,7 @@ export class Doc {
 
   addPage() {
     this.page = this.pdf.addPage([this.w, this.h]);
-    this.page.drawRectangle({ x: 0, y: this.h - 6, width: this.w, height: 6, color: EMBER });
+    this.page.drawRectangle({ x: 0, y: this.h - 6, width: this.w, height: 6, color: this.accent });
     this.y = this.h - this.m;
     if (this.footer) {
       this.page.drawText(this.s(this.footer), { x: this.m, y: 26, size: 7.5, font: this.reg, color: MUTE });
@@ -218,6 +221,74 @@ function header(d: Doc, title: string, right: [string, string][]) {
   d.y = Math.min(d.y - 44, ry - 6);
 }
 
+// ---------- brand (logo and colour) ----------
+
+/** A logo (PNG or JPEG data URL) and a brand colour, both optional. */
+export type Brand = { logo?: string | null; color?: string | null } | null | undefined;
+
+/** The brand colour as a PDF colour; very light colours fall back to pdftek orange so the bar shows. */
+export function brandColor(brand: Brand): RGB | undefined {
+  const m = brand?.color?.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (!m) return undefined;
+  const [r, g, b] = [m[1], m[2], m[3]].map((h) => parseInt(h, 16) / 255);
+  if (0.2126 * r + 0.7152 * g + 0.0722 * b > 0.85) return undefined;
+  return rgb(r, g, b);
+}
+
+/**
+ * The document header with a logo, laid out by the logo's shape:
+ * - wide logo (a wordmark): logo top left; title and details on the right;
+ * - square or round logo: logo top left with your name and details beside it; title and details on the right.
+ * Without a logo it's the plain header. Returns true when your name was drawn beside the logo.
+ */
+async function brandHeader(d: Doc, brand: Brand, title: string, right: [string, string][], beside?: { name: string; details: string }): Promise<boolean> {
+  const img = brand?.logo ? await embedPhoto(d, brand.logo) : null;
+  if (!img) {
+    header(d, title, right);
+    return false;
+  }
+  const top = d.y + 6;
+  const wide = img.width / img.height >= 2.2;
+  const metaW = 190; // the right-hand column
+  const leftMax = d.inner - metaW - 24;
+  const sc = wide ? Math.min(Math.min(230, leftMax) / img.width, 54 / img.height) : Math.min(62 / img.width, 62 / img.height);
+  const lw = img.width * sc, lh = img.height * sc;
+  d.page.drawImage(img, { x: d.m, y: top - lh, width: lw, height: lh });
+  let leftBottom = top - lh;
+  let used = false;
+  if (!wide && beside?.name.trim()) {
+    const bx = d.m + lw + 14, bw = leftMax - lw - 14;
+    const nameLines = d.wrap(beside.name, bw, 13, d.bold).slice(0, 2);
+    const detail = d.wrap(beside.details, bw, 8.5).slice(0, 4);
+    const blockH = nameLines.length * 16 + detail.length * 11.5;
+    let yy = top - Math.max(0, (lh - blockH) / 2) - 12;
+    for (const l of nameLines) {
+      d.page.drawText(l, { x: bx, y: yy, size: 13, font: d.bold, color: INK });
+      yy -= 16;
+    }
+    for (const l of detail) {
+      d.page.drawText(l, { x: bx, y: yy + 2, size: 8.5, font: d.reg, color: MUTE });
+      yy -= 11.5;
+    }
+    leftBottom = Math.min(leftBottom, yy + 4);
+    used = true;
+  }
+  // Title and details, right-aligned.
+  d.text(title, d.w - d.m, top - 20, 20, { font: d.bold, align: "right", maxWidth: metaW + 40 });
+  let ry = top - 32;
+  for (const [k, v] of right) {
+    if (!v) continue;
+    d.text(k, d.w - d.m - metaW, ry - 9, 8.5, { color: MUTE, maxWidth: 72 });
+    d.text(v, d.w - d.m, ry - 9, 9.5, { font: d.bold, align: "right", maxWidth: metaW - 80 });
+    ry -= 15;
+  }
+  d.y = Math.min(leftBottom - 22, ry - 12);
+  // A thin line under the header, in the brand colour.
+  d.rule(d.y + 10, d.accent, d.m, d.w - d.m, 1.2);
+  d.y -= 6;
+  return used;
+}
+
 function block(d: Doc, label: string, lines: string[], x: number, width: number, y: number): number {
   d.text(label.toUpperCase(), x, y - 8, 7.5, { font: d.bold, color: MUTE });
   let yy = y - 22;
@@ -250,20 +321,28 @@ export type RentReceipt = {
   page: PageSize;
   locale: string;
   labels: Labels;
+  brand?: Brand;
 };
 
 export async function rentReceiptPdf(r: RentReceipt, footer: string) {
   const lb = r.labels;
-  const d = await Doc.create(r.page, footer, L(lb, "title", "Rent receipt"), JSON.stringify(r) + money(r.amount, r.currency, r.locale));
+  const { brand, ...text } = r;
+  const d = await Doc.create(r.page, footer, L(lb, "title", "Rent receipt"), JSON.stringify(text) + money(r.amount, r.currency, r.locale), { accent: brandColor(brand) });
   for (let i = 0; i < r.months; i++) {
     if (i > 0) d.addPage();
     const from = r.months > 1 ? addMonths(r.from, i) : r.from;
     const to = r.months > 1 ? addDays(addMonths(r.from, i + 1), -1) : r.to;
     const paid = r.paidOn ? (r.months > 1 ? addMonths(r.paidOn, i) : r.paidOn) : "";
-    header(d, L(lb, "title", "Rent receipt"), [
-      [L(lb, "receiptNo", "Receipt no."), nextNumber(r.receiptNo, i)],
-      [L(lb, "paidOn", "Date paid"), fmtDate(paid, r.locale)],
-    ]);
+    await brandHeader(
+      d,
+      brand,
+      L(lb, "title", "Rent receipt"),
+      [
+        [L(lb, "receiptNo", "Receipt no."), nextNumber(r.receiptNo, i)],
+        [L(lb, "paidOn", "Date paid"), fmtDate(paid, r.locale)],
+      ],
+      { name: r.landlord, details: r.landlordDetails },
+    );
 
     // The amount, large.
     d.ensure(90);
@@ -332,19 +411,28 @@ export type Invoice = {
   page: PageSize;
   locale: string;
   labels: Labels;
+  brand?: Brand;
 };
 
 export async function invoicePdf(inv: Invoice, footer: string) {
   const lb = inv.labels;
-  const d = await Doc.create(inv.page, footer, `${L(lb, "title", "Invoice")} ${inv.number}`, JSON.stringify(inv) + money(1234.5, inv.currency, inv.locale));
-  header(d, L(lb, "title", "Invoice"), [
-    [L(lb, "number", "Invoice no."), inv.number],
-    [L(lb, "issued", "Issue date"), fmtDate(inv.issued, inv.locale)],
-    [L(lb, "due", "Due date"), fmtDate(inv.due, inv.locale)],
-  ]);
+  const { brand, ...text } = inv;
+  const d = await Doc.create(inv.page, footer, `${L(lb, "title", "Invoice")} ${inv.number}`, JSON.stringify(text) + money(1234.5, inv.currency, inv.locale), { accent: brandColor(brand) });
+  const beside = await brandHeader(
+    d,
+    brand,
+    L(lb, "title", "Invoice"),
+    [
+      [L(lb, "number", "Invoice no."), inv.number],
+      [L(lb, "issued", "Issue date"), fmtDate(inv.issued, inv.locale)],
+      [L(lb, "due", "Due date"), fmtDate(inv.due, inv.locale)],
+    ],
+    { name: inv.from, details: inv.fromDetails },
+  );
   const half = d.inner / 2 - 16;
-  const y1 = block(d, L(lb, "from", "From"), [inv.from, inv.fromDetails], d.m, half, d.y);
-  const y2 = block(d, L(lb, "billTo", "Bill to"), [inv.to, inv.toDetails], d.m + d.inner / 2 + 16, half, d.y);
+  // With your name already beside the logo, only "Bill to" is needed here.
+  const y1 = beside ? d.y : block(d, L(lb, "from", "From"), [inv.from, inv.fromDetails], d.m, half, d.y);
+  const y2 = block(d, L(lb, "billTo", "Bill to"), [inv.to, inv.toDetails], beside ? d.m : d.m + d.inner / 2 + 16, half, d.y);
   d.y = Math.min(y1, y2) - 16;
 
   // Items table.

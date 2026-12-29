@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useT } from "../i18n";
 import { nextNumber } from "@/lib/makers";
 import { CurrencySelect, Field, MakerActions, Section, shiftDays, today, useFormat, useStored } from "./maker-ui";
+import { BrandSection, PaperHead, brandPayload, useBrand } from "./brand";
 
 const METHODS = [{ label: "Bank transfer" }, { label: "Cash" }, { label: "Check" }, { label: "Card" }, { label: "Mobile money" }, { label: "Online payment" }, { label: "Other" }];
 
@@ -42,6 +43,7 @@ export function RentReceiptMaker() {
   });
   const up = (patch: Partial<typeof v>) => set({ ...v, ...patch });
   const [made, setMade] = useState(false);
+  const brand = useBrand(v.landlord);
   // After a download: move on to the next receipt (number and period), keeping everyone's details.
   const next = () => {
     const n = Number(v.months) || 1;
@@ -147,20 +149,22 @@ export function RentReceiptMaker() {
             <input className="mkr-in" value={v.notes} maxLength={1000} onChange={(e) => up({ notes: e.target.value })} />
           </Field>
         </Section>
+
+        <BrandSection n={5} brand={brand} defaultName={v.landlord} />
       </form>
 
       <aside className="mkr-side">
         <div className="mkr-paper" aria-label={t("Preview")}>
-          <div className="mkr-band" />
-          <div className="mkr-ph">
-            <b className="mkr-pt">{labels.title}</b>
-            <dl>
-              <dt>{labels.receiptNo}</dt>
-              <dd>{v.receiptNo}</dd>
-              <dt>{labels.paidOn}</dt>
-              <dd>{f.date(v.paidOn)}</dd>
-            </dl>
-          </div>
+          <div className="mkr-band" style={brand.out.color ? { background: brand.out.color } : undefined} />
+          <PaperHead
+            out={brand.out}
+            title={labels.title}
+            rows={[
+              [labels.receiptNo, v.receiptNo],
+              [labels.paidOn, f.date(v.paidOn)],
+            ]}
+            beside={{ name: v.landlord, details: v.landlordDetails }}
+          />
           <div className="mkr-amount">
             <div>
               <small>{labels.amountReceived}</small>
@@ -219,6 +223,7 @@ export function RentReceiptMaker() {
             balance: Number(v.balance) > 0 ? Number(v.balance) : null,
             months,
             to: months > 1 ? periodEnd : v.to,
+            brand: brandPayload(brand.out),
           })}
           onDone={() => setMade(true)}
         />

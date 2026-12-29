@@ -23,6 +23,14 @@ const Common = {
   save: z.boolean().default(false),
 };
 
+/** The visitor's logo (made or trimmed in the browser) and brand colour. */
+const Brand = z
+  .object({
+    logo: z.string().max(1_500_000).regex(/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/).nullable().default(null),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().default(null),
+  })
+  .nullable()
+  .default(null);
 const Receipt = z.object({
   ...Common,
   landlord: txt(120),
@@ -38,6 +46,7 @@ const Receipt = z.object({
   months: z.coerce.number().int().min(1).max(12).default(1),
   balance: money.nullable().default(null),
   notes: txt(1000),
+  brand: Brand,
 });
 
 const Invoice = z.object({
@@ -53,6 +62,7 @@ const Invoice = z.object({
   taxRate: z.coerce.number().min(0).max(100).default(0),
   discount: money.default(0),
   notes: txt(2000),
+  brand: Brand,
 });
 
 const Photo = z.string().max(1_500_000).regex(/^data:image\/(jpeg|jpg|png);base64,/);

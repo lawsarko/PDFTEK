@@ -4,6 +4,7 @@ import { useT } from "../i18n";
 import { I } from "../icons";
 import { invoiceTotals, nextNumber } from "@/lib/makers";
 import { CurrencySelect, Field, MakerActions, Section, shiftDays, today, useFormat, useStored } from "./maker-ui";
+import { BrandSection, PaperHead, brandPayload, nameBesideLogo, useBrand } from "./brand";
 
 type Item = { description: string; qty: string; rate: string };
 const blank = (): Item => ({ description: "", qty: "1", rate: "" });
@@ -32,6 +33,8 @@ export function InvoiceMaker() {
   const items = v.items.map((it) => ({ description: it.description, qty: num(it.qty), rate: num(it.rate) }));
   const tt = invoiceTotals({ items, taxRate: num(v.taxRate), discount: num(v.discount) });
   const [made, setMade] = useState(false);
+  const brand = useBrand(v.from);
+  const beside = nameBesideLogo(brand.out, v.from);
 
   const labels = useMemo(
     () => ({
@@ -73,7 +76,9 @@ export function InvoiceMaker() {
           </Field>
         </Section>
 
-        <Section n={2} title={t("Invoice details")}>
+        <BrandSection n={2} brand={brand} defaultName={v.from} />
+
+        <Section n={3} title={t("Invoice details")}>
           <Field label={t("Invoice no.")}>
             <input className="mkr-in" value={v.number} maxLength={40} onChange={(e) => up({ number: e.target.value })} />
           </Field>
@@ -95,7 +100,7 @@ export function InvoiceMaker() {
           </Field>
         </Section>
 
-        <Section n={3} title={t("Line items")}>
+        <Section n={4} title={t("Line items")}>
           <div className="mkr-items wide">
             {v.items.map((it, i) => (
               <div key={i} className="mkr-item">
@@ -126,24 +131,25 @@ export function InvoiceMaker() {
 
       <aside className="mkr-side">
         <div className="mkr-paper" aria-label={t("Preview")}>
-          <div className="mkr-band" />
-          <div className="mkr-ph">
-            <b className="mkr-pt">{labels.title}</b>
-            <dl>
-              <dt>{labels.number}</dt>
-              <dd>{v.number}</dd>
-              <dt>{labels.issued}</dt>
-              <dd>{f.date(v.issued)}</dd>
-              <dt>{labels.due}</dt>
-              <dd>{f.date(due)}</dd>
-            </dl>
-          </div>
-          <div className="mkr-parties">
-            <div>
-              <small>{labels.from}</small>
-              <b>{v.from || "—"}</b>
-              <span>{v.fromDetails}</span>
-            </div>
+          <div className="mkr-band" style={brand.out.color ? { background: brand.out.color } : undefined} />
+          <PaperHead
+            out={brand.out}
+            title={labels.title}
+            rows={[
+              [labels.number, v.number],
+              [labels.issued, f.date(v.issued)],
+              [labels.due, f.date(due)],
+            ]}
+            beside={{ name: v.from, details: v.fromDetails }}
+          />
+          <div className={`mkr-parties ${beside ? "one" : ""}`}>
+            {!beside && (
+              <div>
+                <small>{labels.from}</small>
+                <b>{v.from || "—"}</b>
+                <span>{v.fromDetails}</span>
+              </div>
+            )}
             <div>
               <small>{labels.billTo}</small>
               <b>{v.to || "—"}</b>
@@ -212,6 +218,7 @@ export function InvoiceMaker() {
             taxRate: num(v.taxRate),
             discount: num(v.discount),
             notes: v.notes,
+            brand: brandPayload(brand.out),
           })}
           onDone={() => setMade(true)}
         />
