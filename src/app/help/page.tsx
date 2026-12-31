@@ -24,6 +24,7 @@ const CAT_ICON: Record<string, React.ReactNode> = {
   documents: <I.convert size={20} />,
   edit: <I.edit size={20} />,
   sign: <I.sign size={20} />,
+  make: <I.file size={20} />,
   ai: <I.sparkle size={20} />,
   clients: <I.users size={20} />,
   account: <I.gear size={20} />,
@@ -41,7 +42,7 @@ export default async function HelpCenter() {
     text: g.steps.map((s) => `${t(s.title)} ${t(s.text)}`).join(" "),
     video: !!videoFor(g.slug),
   }));
-  const popular = ["getting-started", "convert-from-pdf", "edit-pdf", "request-signatures", "ask-ai", "clients-setup"].map((s) => GUIDES.find((g) => g.slug === s)!);
+  const popular = ["getting-started", "convert-from-pdf", "edit-pdf", "request-signatures", "ready-made-templates", "ask-ai"].map((s) => GUIDES.find((g) => g.slug === s)!);
 
   return (
     <div className="mk">

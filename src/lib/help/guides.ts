@@ -22,12 +22,13 @@ export type HelpGuide = {
   try?: { label: string; href: string };
 };
 
-export type CategoryKey = "start" | "documents" | "edit" | "sign" | "ai" | "clients" | "account";
+export type CategoryKey = "start" | "documents" | "edit" | "sign" | "make" | "ai" | "clients" | "account";
 export const CATEGORIES: { key: CategoryKey; title: string; blurb: string }[] = [
   { key: "start", title: "Getting started", blurb: "Your workbench, uploading, finding things and using pdftek on a phone." },
   { key: "documents", title: "Convert and organize", blurb: "Convert to and from PDF, merge, split, compress, scan and OCR." },
   { key: "edit", title: "Edit and protect", blurb: "Edit text and images, redact, watermark, passwords and versions." },
   { key: "sign", title: "Forms and signatures", blurb: "Fill forms, request signatures, templates, signing links and payments." },
+  { key: "make", title: "Templates and makers", blurb: "Free lease, invoice and rent receipt makers, fillable document templates and ready-made e-signature templates." },
   { key: "ai", title: "Ask AI", blurb: "Summaries, answers with page citations, data extraction, translation and automations." },
   { key: "clients", title: "Clients and requests", blurb: "Collect documents securely and give your clients their own portal." },
   { key: "account", title: "Team and account", blurb: "Members, plans and credits, integrations, language and dark mode." },
@@ -43,7 +44,8 @@ export const GUIDES: HelpGuide[] = [
     plan: "Free",
     steps: [
       { title: "Start free", text: "Click Start free on pdftek.com. You get a private workspace straight away, no sign-up needed. Create a free account to keep your files and get more tasks a day.", shot: "site-home" },
-      { title: "Your Home screen", text: "Home shows a greeting, six quick starts (Convert, Edit PDF, Sign or send, Fill a form, Scan and Ask AI) and your recent documents.", shot: "home" },
+      { title: "Your Home screen", text: "Home shows a greeting, the Today strip (what's waiting to sign, new uploads, requests due and payments), six quick starts and your recent documents.", shot: "home" },
+      { title: "Tell us what you do", text: "Pick Landlord, Freelancer, Accountant or Small business under What do you do?, and the quick starts change to the jobs you do most, such as Send a lease or Request tax documents.", shot: "home-work" },
       { title: "The left menu", text: "Use the menu on the left for Documents, Clients, Signatures, Requests, Automations, All tools and Trash. Your plan and AI credits are at the bottom.", shot: "home-nav" },
       { title: "Open a document", text: "Click any document to open it. The page sits in the middle, every tool is listed on the left and Ask AI opens on the right.", shot: "doc" },
       { title: "Go back Home", text: "Click the arrow at the top left of a document to return to Home at any time.", shot: "doc-back" },
@@ -294,9 +296,9 @@ export const GUIDES: HelpGuide[] = [
     steps: [
       { title: "Open Fill form", text: "Open the form and click Fill a form on Home or Fill form in All tools.", shot: "fill-tool" },
       { title: "Review the fields", text: "Every field is found, including on scanned forms, and filled from your saved profile. Click any field to change it.", shot: "fill" },
-      { title: "Sign and save", text: "Add your signature, then save the filled form as a new version or download it.", shot: "fill-save" },
+      { title: "Sign and save", text: "Add your signature, then click Save & download. The filled copy is saved in your documents and the blank form stays ready to fill again. From there you can send it for signature.", shot: "fill-save" },
     ],
-    related: ["request-signatures"],
+    related: ["request-signatures", "free-templates"],
   },
   {
     slug: "request-signatures",
@@ -319,12 +321,77 @@ export const GUIDES: HelpGuide[] = [
     summary: "Set a document up once and send it forever, to many people at once or with one public link.",
     plan: "Pro or Day Pass",
     steps: [
-      { title: "Save a template", text: "Click Save as template under Fill & sign. Name the roles, for example Client, and place their fields once.", shot: "template" },
+      { title: "Save a template", text: "Start from a ready-made template in Signatures, Templates, or open your own document and click Save as template under Fill & sign. Name the roles, for example Client, and place their fields once.", shot: "template" },
       { title: "Bulk send", text: "In Signatures, choose a template and Bulk send. Paste a list of names and emails; everyone gets their own copy.", shot: "signatures" },
       { title: "One link anyone can sign", text: "Create a Signing link to put on your website or in an email. Set an end date or a limit on signers if you need to.", shot: "signing-link" },
       { title: "Get paid when they sign", text: "Connect Stripe in Settings, Integrations, then add Collect a payment to a template or link. Signers pay as they sign.", shot: "integrations" },
     ],
-    related: ["request-signatures", "cloud-and-email-in"],
+    related: ["ready-made-templates", "request-signatures", "cloud-and-email-in"],
+  },
+  {
+    slug: "ready-made-templates",
+    category: "sign",
+    title: "Ready-made e-signature templates",
+    summary: "Leases, NDAs, contracts and engagement letters with every signer's fields already placed. Add one, fill in your details and send.",
+    plan: "Pro or Day Pass",
+    steps: [
+      { title: "Open the gallery", text: "Click Signatures in the left menu, then Templates. Ready-made templates shows 14 documents; filter them by Landlords, Freelancers, Accountants or Small business.", shot: "starters" },
+      { title: "Choose the signers", text: "Click a template. Your own role, such as Landlord or Firm, is filled in with your name and email. Tick any optional signers, such as a second tenant or a spouse, then click Add to my templates.", shot: "starter-setup" },
+      { title: "Fill in your details", text: "Choose Fill in your details. Fill form opens the document: add names, amounts and dates, and leave the other signers' boxes empty. Saving makes the filled copy the document your template sends.", shot: "starter-ready" },
+      { title: "Send it", text: "Back in Templates, click Send for one person, Bulk send for a list, or Signing link for a link anyone can sign. Signers get a secure link, and when everyone has signed, all of you get the signed PDF with its audit certificate.", shot: "starter-card" },
+    ],
+    tip: "Every matching template page on pdftek.com has a Use it as an e-signature template link that opens the same set-up.",
+    related: ["sign-templates-and-links", "free-templates", "request-signatures"],
+    try: { label: "See the templates", href: "/esignature-templates#ready-made" },
+  },
+
+  /* ---------------------------------------------------------------- templates and makers */
+  {
+    slug: "free-templates",
+    category: "make",
+    title: "Fill a free document template",
+    summary: "18 designed, fillable documents, from leases and NDAs to engagement letters. Fill one in online, then download it or send it to sign.",
+    plan: "Free",
+    steps: [
+      { title: "Browse the templates", text: "On pdftek.com, open Solutions, then All templates. Documents are grouped for landlords, freelancers, accountants and small businesses.", shot: "site-templates" },
+      { title: "Open one", text: "Each template shows a preview, what's inside and common questions. Click Fill in and sign online, or Download free PDF to use it in any PDF reader.", shot: "site-template" },
+      { title: "Fill it in", text: "Fill form opens with every field found. AI can fill what it knows from your profile; click any field to type or change it.", shot: "tpl-fill" },
+      { title: "Save, then sign or send", text: "Click Save & download. The filled copy is saved in your documents and downloaded, and the blank stays ready for next time. Click Send for signature to get it signed.", shot: "tpl-saved" },
+    ],
+    related: ["ready-made-templates", "fill-forms", "request-signatures"],
+    try: { label: "See all templates", href: "/templates" },
+  },
+  {
+    slug: "lease-builder",
+    category: "make",
+    title: "Build a lease for your state or country",
+    summary: "Answer plain questions and get a ready-to-sign lease with the local notes, disclosures and addenda. Free, no sign-up.",
+    plan: "Free",
+    steps: [
+      { title: "Pick where the home is", text: "Open Solutions, then Lease builder, on pdftek.com. Choose the country and the state, province or region. The panel beside the form shows that place's rules, such as the deposit limit and notice periods.", shot: "lease-rules" },
+      { title: "Answer the questions", text: "Add the landlord, the tenants, the home, the dates, the rent and the deposit, then pets, utilities and house rules. If something breaks a local rule, such as a deposit over the limit, you see a warning straight away.", shot: "lease-form" },
+      { title: "When an official form is required", text: "In some places, such as Ontario, England or New South Wales, the law requires the government's own lease form. pdftek tells you and links to the official form instead of building a lease.", shot: "lease-official" },
+      { title: "Download or send to sign", text: "Click Download PDF, or Open in pdftek to sign or send, to send it for e-signature to your tenants.", shot: "lease-download" },
+    ],
+    tip: "The lease builder is a starting point, not legal advice. Check anything you're unsure about with a local professional.",
+    related: ["invoices-and-receipts", "free-templates", "request-signatures"],
+    try: { label: "Build a lease", href: "/lease-agreement-generator" },
+  },
+  {
+    slug: "invoices-and-receipts",
+    category: "make",
+    title: "Make invoices and rent receipts with your logo",
+    summary: "Free invoice and rent receipt makers with a live preview. Use your name, upload your logo or design one in seconds.",
+    plan: "Free",
+    steps: [
+      { title: "Open a maker", text: "Open Solutions on pdftek.com, then Invoice maker or Rent receipt maker. Fill in your details, your client or tenant and the amounts. Totals and tax are worked out as you type.", shot: "maker-invoice" },
+      { title: "Add your logo", text: "Under Your logo, keep Name only, choose Upload a logo (the edges are trimmed and its main colour is picked up), or Design a logo from six styles with your initials, a tagline and a font.", shot: "maker-logo" },
+      { title: "Check the preview", text: "Pick a colour or keep Auto. The preview places your logo, name and the invoice number and dates around it, exactly as the PDF will look.", shot: "maker-preview" },
+      { title: "Download or send", text: "Click Download PDF, or Open in pdftek to sign or send. Your logo is remembered on this device, so it's ready on your next invoice and on your rent receipts.", shot: "maker-receipt" },
+    ],
+    tip: "There's also a free property inspection report maker, room by room with photos, in the same menu.",
+    related: ["lease-builder", "free-templates"],
+    try: { label: "Make an invoice", href: "/invoice-generator" },
   },
   {
     slug: "statement-to-excel",
@@ -489,7 +556,7 @@ export const GUIDES: HelpGuide[] = [
       { title: "Upgrade or top up", text: "Open Settings, Plan & billing to start a free Pro trial, buy a Day Pass for 24 hours, or top up AI credits.", shot: "billing" },
       { title: "Manage billing", text: "Change or cancel your plan and download invoices from the same page.", shot: "billing" },
     ],
-    related: ["workspaces-and-members"],
+    related: ["workspaces-and-members", "invite-friends"],
     try: { label: "See plans", href: "/pricing" },
   },
   {
@@ -507,6 +574,19 @@ export const GUIDES: HelpGuide[] = [
     related: ["upload-and-organize", "sign-templates-and-links"],
   },
   {
+    slug: "invite-friends",
+    category: "account",
+    title: "Invite friends and earn Day Passes",
+    summary: "Give a Day Pass, get a Day Pass: share your invite link and you both get 24 hours of everything in Pro.",
+    plan: "Free",
+    steps: [
+      { title: "Find your invite link", text: "Open Settings, then Invite friends. You need a free account to get a link.", shot: "invite" },
+      { title: "Share it", text: "Click Copy link, or share it by Email, WhatsApp or LinkedIn. Your link is also on the Sent with pdftek note people see when they sign or upload something you sent.", shot: "invite" },
+      { title: "You both get a Day Pass", text: "When a friend signs up with your link and confirms their email, you both get 24 hours of unlimited tasks, Edit PDF, e-signatures and document requests. AI credits aren't included. The page shows who joined and how many passes you've earned.", shot: "invite" },
+    ],
+    related: ["plans-and-credits"],
+  },
+  {
     slug: "language-and-dark-mode",
     category: "account",
     title: "Language, dark mode and your profile",
@@ -516,7 +596,7 @@ export const GUIDES: HelpGuide[] = [
       { title: "Account menu", text: "Click your initials at the top right for Profile, Plan & billing, the language, Dark mode, feedback and Sign out.", shot: "account-menu" },
       { title: "Change the language", text: "Click the language name and pick from 26 languages. The whole site and app switch.", shot: "language" },
       { title: "Dark mode", text: "Choose Dark mode for a darker workbench; choose Light mode to switch back.", shot: "dark" },
-      { title: "Your profile", text: "In Settings, Profile, update your name and password.", shot: "profile" },
+      { title: "Your profile", text: "In Settings, Profile, update your name and password, and turn the Monday weekly summary email on or off.", shot: "profile" },
     ],
     related: ["getting-started"],
   },

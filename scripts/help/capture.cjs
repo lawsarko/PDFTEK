@@ -59,7 +59,25 @@ async function mark(page, sel, opts = {}) {
 }
 const unmark = (page) => page.evaluate(() => document.querySelectorAll(".__help_mark").forEach((e) => e.remove()));
 
+/** Shows pdftek.com instead of the capture server's address (invite links, portal addresses). */
+async function realHost(page) {
+  const host = new URL(BASE).host;
+  await page
+    .evaluate((host) => {
+      const fix = (t) => t.split(`http://${host}`).join("https://pdftek.com").split(host).join("pdftek.com").replace(/\.localhost\b/g, ".pdftek.com").replace(/^localhost$/, "pdftek.com");
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        // A test server's note about firm addresses isn't something real users see.
+        if (n.nodeValue.includes("Until the firm addresses are switched on")) n.nodeValue = "";
+        else if (/localhost/.test(n.nodeValue)) n.nodeValue = fix(n.nodeValue);
+      }
+      for (const el of document.querySelectorAll("input, textarea")) if (/localhost/.test(el.value)) el.value = fix(el.value);
+    }, host)
+    .catch(() => {});
+}
+
 async function shot(page, id, opts = {}) {
+  await realHost(page);
   if (opts.mark) await mark(page, opts.mark, opts);
   await sleep(opts.wait ?? 250);
   await page.screenshot({ path: path.join(OUT, `${id}.png`), ...(opts.clip ? { clip: opts.clip } : {}) });
@@ -128,6 +146,7 @@ SECTIONS.home = async ({ s, page: p }) => {
   await sleep(2500); // thumbnails
   await shot(p, "home");
   await shot(p, "home-nav", { mark: ".wb-nav", radius: 20 });
+  await shot(p, "home-work", { mark: ".wb-ask", radius: 18 });
   await shot(p, "home-convert", { mark: ".wb-qc:first-child" });
   await p.click(".wb-new");
   await shot(p, "new-menu", { mark: [".wb-nav .menu"] });
@@ -438,10 +457,10 @@ SECTIONS.clients = async ({ s, page: p }) => {
   ];
   const ids = [];
   for (const c of people) ids.push((await (await add(c)).json()).client?.id);
-  s.clientId = ids[0];
+  s.clientId = ids[0] ?? s.clientId; // on a re-run the clients already exist
   fs.writeFileSync(STATE, JSON.stringify(s, null, 2));
   // a request so the dashboard has progress
-  await p.request.post(`${BASE}/api/workspaces/${s.wid}/clients/${ids[0]}`, { data: { action: "request", spec: { title: "Onboarding documents", message: "Welcome aboard! Please upload the documents below so we can get started.", items: [{ label: "Photo ID", note: "Driver's license or passport", required: true, accept: "image" }, { label: "Signed engagement letter", note: "", required: true, accept: "pdf" }, { label: "W-9", note: "", required: true, accept: "pdf" }], verify: "email", autoRemind: true } } });
+  await p.request.post(`${BASE}/api/workspaces/${s.wid}/clients/${s.clientId}`, { data: { action: "request", spec: { title: "Onboarding documents", message: "Welcome aboard! Please upload the documents below so we can get started.", items: [{ label: "Photo ID", note: "Driver's license or passport", required: true, accept: "image" }, { label: "Signed engagement letter", note: "", required: true, accept: "pdf" }, { label: "W-9", note: "", required: true, accept: "pdf" }], verify: "email", autoRemind: true } } });
   await p.goto(`${BASE}/app/${s.wid}/clients`, { waitUntil: "networkidle" });
   await sleep(1800);
   await shot(p, "clients-dash");
@@ -451,7 +470,7 @@ SECTIONS.clients = async ({ s, page: p }) => {
   await p.locator(".modal input[type=email]").first().fill("maya.chen@example.com").catch(() => {});
   await modalShot(p, "client-add");
   await closeModal(p);
-  await p.goto(`${BASE}/app/${s.wid}/clients/${ids[0]}`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}/app/${s.wid}/clients/${s.clientId}`, { waitUntil: "networkidle" });
   await sleep(1800);
   await shot(p, "client-profile");
   await p.locator("button:has-text('Request documents')").first().click();
@@ -497,7 +516,8 @@ SECTIONS.account = async ({ s, page: p }) => {
   await sleep(1500);
   await p.click(".wb-ws");
   await shot(p, "ws-menu", { mark: ".ws-wrap .menu" });
-  await p.mouse.click(700, 400);
+  await p.click(".wb-ws"); // closes the menu (a click on the page could hit a Today card link)
+  await sleep(300);
   await p.click(".wb-avatar");
   await shot(p, "account-menu", { mark: ".wb-top .menu-wrap:last-child .menu" });
   await p.click(".menu-item:has-text('English')").catch(() => {});
@@ -509,6 +529,9 @@ SECTIONS.account = async ({ s, page: p }) => {
   await sleep(2500);
   await shot(p, "dark");
   await p.evaluate(() => localStorage.setItem("pdftek-theme", "light"));
+  await p.goto(`${BASE}/app/${s.wid}/settings?tab=invite`, { waitUntil: "networkidle" });
+  await sleep(1500);
+  await shot(p, "invite", { mark: ".ref-card", radius: 18 });
   for (const [tab, id] of [["members", "members"], ["billing", "billing"], ["integrations", "integrations"], ["profile", "profile"]]) {
     await p.goto(`${BASE}/app/${s.wid}/settings?tab=${tab}`, { waitUntil: "networkidle" });
     await sleep(1500);
@@ -540,6 +563,125 @@ SECTIONS.phone = async ({ browser, s }) => {
   await sleep(4000);
   await shot(p, "phone-ai");
   await ctx.close();
+};
+
+/** Scrolls an element to the middle of the screen. */
+const center = (p, sel) => p.locator(sel).first().evaluate((e) => e.scrollIntoView({ block: "center" }));
+
+// Free templates, the lease builder and the invoice and rent receipt makers.
+SECTIONS.make = async ({ page: p }) => {
+  await p.goto(`${BASE}/templates`, { waitUntil: "networkidle" });
+  await sleep(1200);
+  await center(p, "#documents .nx-doc-card");
+  await sleep(500);
+  await shot(p, "site-templates", { mark: "#documents .nx-doc-card", radius: 18 });
+  await p.goto(`${BASE}/templates/freelance-service-agreement`, { waitUntil: "networkidle" });
+  await sleep(1500);
+  await shot(p, "site-template", { mark: ".nx-cta .nx-btn.primary", radius: 30 });
+  await p.click(".nx-cta .nx-btn.primary");
+  await p.waitForURL(/\/fill\//, { timeout: 30000 });
+  await sleep(4500);
+  await p.locator(".ff-panel input:visible").first().fill("Brightside Studio").catch(() => {});
+  await sleep(400);
+  await shot(p, "tpl-fill", { mark: ".ff-panel", radius: 16 });
+  await p.click("button:has-text('Save & download')");
+  await sleep(800);
+  await p.click("button:has-text('Save filled copy')");
+  await p.locator("text=Remember these").waitFor({ timeout: 8000 }).then(() => p.click("button:has-text('Not now')")).catch(() => {});
+  await p.locator("text=Your form is ready").waitFor({ timeout: 15000 });
+  await sleep(600);
+  await shot(p, "tpl-saved", { mark: ".modal", radius: 28 });
+
+  // Lease builder
+  await p.goto(`${BASE}/lease-agreement-generator`, { waitUntil: "networkidle" });
+  await p.locator(".mkr-lease").waitFor();
+  await p.locator("select").nth(1).selectOption("AZ");
+  const fill = (label, val) => p.getByLabel(new RegExp("^" + label.replace(/[()?]/g, "\\$&"))).first().fill(val);
+  await fill("Landlord's name or company", "Morgan & Co. Properties");
+  await p.getByPlaceholder("Tenant 1 full name").fill("Jordan Lee");
+  await fill("Address, with unit number", "48 Oak Avenue, Apt 3B, Tucson");
+  await fill("Starts", "2027-02-01");
+  await fill("Ends", "2028-01-31");
+  await p.getByPlaceholder("1500").fill("1500");
+  await fill("Security deposit", "1500");
+  await center(p, ".mkr-rules");
+  await sleep(500);
+  await shot(p, "lease-rules", { mark: [".mkr-rules", "select"], radius: 16 });
+  await fill("Security deposit", "3000");
+  await sleep(400);
+  await center(p, ".mkr-warn");
+  await sleep(400);
+  await shot(p, "lease-form", { mark: ".mkr-warn", radius: 12 });
+  await fill("Security deposit", "1500");
+  await p.locator("select").first().selectOption("CA");
+  await p.locator("select").nth(1).selectOption("ON");
+  await sleep(400);
+  await center(p, ".mkr-official");
+  await sleep(400);
+  await shot(p, "lease-official", { mark: ".mkr-official", radius: 16 });
+  await p.locator("select").first().selectOption("US");
+  await p.locator("select").nth(1).selectOption("AZ");
+  await sleep(400);
+  await center(p, ".mkr-dl");
+  await sleep(400);
+  await shot(p, "lease-download", { mark: ".mkr-actions", radius: 30 });
+
+  // Invoice maker with a designed logo, then the rent receipt that reuses it
+  await p.goto(`${BASE}/invoice-generator`, { waitUntil: "networkidle" });
+  await p.evaluate(() => localStorage.removeItem("pdftek-maker-brand"));
+  await p.reload({ waitUntil: "networkidle" });
+  await p.getByLabel("Your name or business").fill("Morgan & Co.");
+  await p.getByLabel("Your address, email, tax ID (optional)").fill("18 Elm Street, Portland\nhello@morganco.example");
+  await p.getByLabel("Bill to", { exact: true }).fill("Northwind Supplies Inc.");
+  await p.getByPlaceholder("Description").fill("Bookkeeping, March 2026");
+  await p.getByPlaceholder("Rate").fill("850");
+  await sleep(500);
+  await shot(p, "maker-invoice", { mark: ".mkr-form", radius: 16 });
+  await p.getByRole("button", { name: "Design a logo" }).click();
+  await p.locator(".mkr-style .pv img").first().waitFor();
+  await p.locator(".mkr-style", { hasText: /^Tile and name$/ }).click();
+  await p.getByLabel("Tagline (optional)").fill("Bookkeeping & tax");
+  await sleep(500);
+  await center(p, ".mkr-brand");
+  await sleep(400);
+  await shot(p, "maker-logo", { mark: ".mkr-brand", radius: 16 });
+  await center(p, ".mkr-paper");
+  await sleep(500);
+  await shot(p, "maker-preview", { mark: ".mkr-paper", radius: 10 });
+  await p.goto(`${BASE}/rent-receipt-generator`, { waitUntil: "networkidle" });
+  await p.getByLabel("Amount received").first().fill("1500");
+  await p.getByLabel(/^Tenant/).first().fill("Jordan Lee");
+  await p.getByLabel("Your name or company").fill("Morgan & Co. Properties");
+  await sleep(600);
+  await center(p, ".mkr-paper");
+  await sleep(400);
+  await shot(p, "maker-receipt", { mark: [".mkr-paper", ".mkr-actions"], radius: 14 });
+};
+
+// Ready-made e-signature templates
+SECTIONS.starters = async ({ s, page: p }) => {
+  await p.goto(`${BASE}/app/${s.wid}/signatures?tab=templates`, { waitUntil: "networkidle" });
+  await sleep(1500);
+  const more = p.getByRole("button", { name: /Show all/ });
+  if (await more.count()) await more.click();
+  await sleep(500);
+  await p.locator(".st-gallery").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 90));
+  await sleep(400);
+  await shot(p, "starters", { mark: ".st-gallery", radius: 18 });
+  await p.locator(".st-card", { hasText: "Residential lease" }).click();
+  await sleep(600);
+  await p.getByLabel(/Tenant 2/).check();
+  await sleep(300);
+  await shot(p, "starter-setup", { mark: ".modal", radius: 28 });
+  await p.getByRole("button", { name: "Add to my templates" }).click();
+  await p.locator("text=Your template is ready").waitFor({ timeout: 20000 });
+  await sleep(600);
+  await shot(p, "starter-ready", { mark: ".st-next-item.primary", radius: 14 });
+  await closeModal(p);
+  await sleep(1200);
+  await center(p, ".es-card");
+  await sleep(400);
+  await shot(p, "starter-card", { mark: ".es-card .es-card-actions", radius: 22 });
 };
 
 /* --------------------------------------------------------------------------------- run */
