@@ -232,9 +232,9 @@ const ENTRIES: Entry[] = [
   { label: "Fill form", href: "/fill-pdf-form", icon: <I.form size={18} /> },
   { label: "Sign", groups: SIGN, icon: <I.sign size={18} />, roomy: true },
   { label: "Organize", groups: ORGANIZE, icon: <I.layers size={18} /> },
-  // "Ask AI" opens the chat when clicked, and shows every AI tool (Translate PDF, Read PDF…) on hover.
+  // "Use AI" opens the chat when clicked, and shows every AI tool (Translate PDF, Read PDF…) on hover.
   {
-    label: "Ask AI",
+    label: "Use AI",
     href: "/chat-with-pdf",
     groups: AI,
     icon: <I.sparkle size={18} />,
