@@ -51,6 +51,16 @@ export async function DocTemplatePage({ d }: { d: DocTemplate }) {
   const related = DOC_TEMPLATES.filter((x) => x.slug !== d.slug && x.audience === d.audience).slice(0, 4);
   const use = fillHref(d.slug);
   const pdf = docPdfPath(d.slug);
+  // Documents that are also ready-made e-signature templates say so in their FAQ (and its schema).
+  const faq = starterBySlug(d.slug)
+    ? [
+        ...d.faq,
+        {
+          question: "Can I send it for e-signature again and again?",
+          answer: "Yes. Use it as a ready-made e-signature template: every signer's signature, name and date fields are already placed, and your own role is filled in for you. Send it to one person, bulk send it to a list, or share a signing link. Templates need a Day Pass, Pro or Team.",
+        },
+      ]
+    : d.faq;
 
   return (
     <div className="mk nx">
@@ -73,7 +83,7 @@ export async function DocTemplatePage({ d }: { d: DocTemplate }) {
             {
               "@type": "FAQPage",
               inLanguage: info.tag,
-              mainEntity: d.faq.map((f) => ({ "@type": "Question", name: t(f.question), acceptedAnswer: { "@type": "Answer", text: t(f.answer) } })),
+              mainEntity: faq.map((f) => ({ "@type": "Question", name: t(f.question), acceptedAnswer: { "@type": "Answer", text: t(f.answer) } })),
             },
             {
               "@type": "BreadcrumbList",
@@ -176,7 +186,7 @@ export async function DocTemplatePage({ d }: { d: DocTemplate }) {
 
       <section className="nx-section faq" style={{ maxWidth: 820 }}>
         <h2 className="nx-h2">{t("Questions, answered")}</h2>
-        {d.faq.map((f) => (
+        {faq.map((f) => (
           <details key={f.question}>
             <summary>{t(f.question)}</summary>
             <p>{t(f.answer)}</p>

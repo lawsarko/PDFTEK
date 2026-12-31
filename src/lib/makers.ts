@@ -32,9 +32,9 @@ export const MAKERS: Maker[] = [
     slug: "rent-receipt-generator",
     audience: "landlords",
     name: "Rent receipt maker",
-    title: "Free rent receipt generator (PDF)",
+    title: "Free rent receipt generator with your logo (PDF)",
     description:
-      "Make rent receipts in seconds: landlord, tenant, property, amount and payment method. One receipt or a full year at once. Free PDF download, no sign-up, no watermark.",
+      "Make rent receipts in seconds: landlord, tenant, property, amount and payment method, with your logo or one you design. One receipt or a full year at once. Free PDF, no sign-up, no watermark.",
     kicker: "Free for landlords · no sign-up",
     h1: "Rent receipts,",
     emphasis: "in ten seconds.",
@@ -67,9 +67,9 @@ export const MAKERS: Maker[] = [
     slug: "invoice-generator",
     audience: "freelancers",
     name: "Invoice maker",
-    title: "Free invoice generator (PDF)",
+    title: "Free invoice generator with your logo (PDF)",
     description:
-      "Create a professional invoice in a minute: your details, client, line items, tax and discount, with totals worked out for you. Free PDF download, no sign-up, no watermark.",
+      "Create a professional invoice in a minute: upload or design your logo, add your client and line items, and tax, discount and totals are worked out for you. Free PDF, no sign-up, no watermark.",
     kicker: "Free for freelancers · no sign-up",
     h1: "Invoices that look",
     emphasis: "like you mean it.",

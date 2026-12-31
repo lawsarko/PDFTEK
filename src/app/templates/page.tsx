@@ -12,7 +12,7 @@ import { DocCard } from "@/components/doc-template-page";
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale, lp } = await getI18n();
   const title = t("Free document templates and checklists");
-  const description = t("Free fillable templates for leases, rental applications, freelance contracts, engagement letters, NDAs and more, plus checklists you can send as secure upload links. Fill in, sign and send.");
+  const description = t("18 free fillable templates for leases, rental applications, freelance contracts, engagement letters, NDAs and more, 14 of them ready to send for e-signature, plus checklists you can send as secure upload links.");
   return {
     title: { absolute: `${title} | PDFTEK` },
     description,

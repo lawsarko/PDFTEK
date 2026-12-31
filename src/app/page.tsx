@@ -25,6 +25,7 @@ const HOME_FAQ: [string, string][] = [
     "Is there a free trial of Pro?",
     `Yes. Pro is free for ${TRIAL_DAYS} days. You add a card when you start and nothing is charged during the trial; cancel anytime before it ends and you won't be charged at all.`,
   ],
+          ["Do you have free document templates and makers?", "Yes. Build a lease for any US state or 12 countries, make invoices and rent receipts with your own logo, and fill 18 free templates such as leases, NDAs, contractor agreements and engagement letters. 14 of them are also ready-made e-signature templates with every signer's fields already placed, so you can send them for signature in minutes."],
           ["Does the AI make things up?", "pdftek answers only from your documents and cites the page for every claim. Click a citation and the passage is highlighted in the viewer, so you can check any answer in seconds."],
           ["Can it read scanned documents and other languages?", "Yes. The assistant reads scans directly, and in-browser OCR adds a searchable text layer in 13 languages. Search, read-aloud and conversions work across 40+ languages."],
           ["Are the e-signatures legally binding?", "pdftek captures consent, signer identity via unique email links, IP addresses and timestamps, and adds a certificate of completion to the signed PDF. That's the standard evidence under ESIGN and eIDAS for simple electronic signatures. Check your jurisdiction's requirements for regulated documents."],
@@ -40,7 +41,7 @@ const MARQUEE_A = [
 ];
 const MARQUEE_B = [
   "✍️ E-signatures", "🔍 OCR in 13 languages", "🤖 AI answers with page citations", "✂️ Split & merge", "🖍️ Edit PDF",
-  "⬛ True redaction", "🔔 Automations", "📥 Document requests", "🔊 Read PDF", "🧾 Extract to Excel", "🔒 Version history", "🧭 Compare & redline", "🌍 Translate PDF", "🔗 Signing links", "☁️ Google Drive, Dropbox, OneDrive",
+  "⬛ True redaction", "🔔 Automations", "📥 Document requests", "🔊 Read PDF", "🧾 Extract to Excel", "🔒 Version history", "🧭 Compare & redline", "🌍 Translate PDF", "🔗 Signing links", "🏠 Lease builder", "🧾 Invoices with your logo", "📄 Ready-made templates", "☁️ Google Drive, Dropbox, OneDrive",
 ];
 
 const FEATURES: { icon: React.ReactNode; title: string; body: string }[] = [
@@ -55,7 +56,8 @@ const FEATURES: { icon: React.ReactNode; title: string; body: string }[] = [
   { icon: <I.convert size={18} />, title: "Convert anything", body: "Word, Excel, PowerPoint, text and images (JPG, PNG, multi-page TIFF) to PDF, and PDF back to Word, Excel, PowerPoint, JPG, PNG, WEBP and TIFF, with the formatting intact. Camera scans to PDF. Merge, split, reorder, watermark." },
   { icon: <I.lock size={18} />, title: "Team-grade control", body: "Check-out locks prevent conflicting edits. Hand-offs keep ownership clear. Every version is kept, with a full activity trail." },
   { icon: <I.globe size={18} />, title: "Translate, layout intact", body: "Translate a contract, manual or statement into 35+ languages. Fonts, colours, tables and logos stay where they were, and scans work too." },
-  { icon: <I.link size={18} />, title: "Templates, bulk send & signing links", body: "Save the documents you send often as templates, bulk send to a whole list, or publish a signing link that can collect a payment through Stripe." },
+  { icon: <I.link size={18} />, title: "Templates, bulk send & signing links", body: "Start from 14 ready-made e-signature templates or save your own, bulk send to a whole list, or publish a signing link that can collect a payment through Stripe." },
+  { icon: <I.file size={18} />, title: "Free document makers and templates", body: "Build a lease for your state or country, make invoices and rent receipts with your logo, and fill 18 designed templates, from NDAs to engagement letters. Download the PDF or send it to sign." },
   { icon: <I.cloud size={18} />, title: "Google Drive, Dropbox & OneDrive", body: "Open files from your cloud storage next to any upload button, and save results back with one tap, on a computer or a phone." },
   { icon: <I.mail size={18} />, title: "Email it in", body: "Your workspace gets its own email address. Forward statements, invoices and receipts, and they land in your library as PDFs." },
   { icon: <I.inbox size={18} />, title: "Document requests", body: "Collect NDAs, W-9s and certificates from clients through a secure upload link, with due dates and reminders. No account needed on their side." },
@@ -91,7 +93,7 @@ export default async function Home() {
               url: site,
               applicationCategory: "BusinessApplication",
               operatingSystem: "Any (web browser)",
-              description: t("Online PDF workbench: convert, merge, split, compress, protect, OCR, edit, e-sign, translate and chat with PDFs, with Google Drive, Dropbox and OneDrive. Most tools are free without an account."),
+              description: t("Online PDF workbench: convert, merge, split, compress, protect, OCR, edit, e-sign, translate and chat with PDFs, with Google Drive, Dropbox and OneDrive, plus free lease, invoice and rent receipt makers and ready-made templates. Most tools are free without an account."),
               featureList: [
                 ...SEO_TOOLS.map((tool) => t(tool.name)),
                 t("PDF to Word and Excel that keeps tables, borders and images"),
@@ -102,6 +104,11 @@ export default async function Home() {
                 t("Open from and save to Google Drive, Dropbox and OneDrive"),
                 t("A workspace email address that saves forwarded attachments as PDFs"),
                 t("Scan documents with the phone camera wherever files are uploaded"),
+                t("Lease agreement generator for every US state and 12 countries, with local disclosures"),
+                t("Invoice and rent receipt makers with your own or a designed logo"),
+                t("18 free fillable document templates: leases, NDAs, contracts, engagement letters and more"),
+                t("14 ready-made e-signature templates with every signer's fields already placed"),
+                t("Solutions for landlords, freelancers, accountants and small businesses"),
               ],
               offers: [
                 { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
@@ -177,7 +184,7 @@ export default async function Home() {
           <Reveal>
             <div className="eyebrow">{t("Convert")}</div>
             <h2 className="mk-h2" style={{ marginTop: 10 }}>
-              {t("Any format in. Any format out.")}
+              {t("Your format in. The one you need out.")}
             </h2>
             <p className="mk-sub">{t("Word, Excel and PowerPoint to PDF and back, with fonts, tables, bullets and spacing exactly where they were. Even scans and receipts come out editable.")}</p>
             <div className="mk-cta" style={{ justifyContent: "flex-start" }}>

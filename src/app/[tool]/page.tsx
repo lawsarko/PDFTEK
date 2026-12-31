@@ -137,7 +137,7 @@ export default async function ToolPage({ params }: P) {
         </ol>
       </section>
 
-      {tool.slug === "esignature-templates" && <EsignStartersSection t={t} />}
+      {tool.slug === "esignature-templates" && <EsignStartersSection t={t} lp={lp} />}
 
       <section className="mk-section" style={{ paddingTop: 40, paddingBottom: 40, maxWidth: 980 }}>
         <div className="mk-split" style={{ alignItems: "start" }}>
