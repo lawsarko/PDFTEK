@@ -45,29 +45,61 @@ export function nxHeroProps(t: T, lp: LP, signedIn: boolean, audience?: Audience
   };
 }
 
-/** Four cards, one per audience, each linking to its page. */
+/**
+ * Real photos of the people pdftek is for (public/people/<slug>.webp), each with a notification from
+ * the product on top, so the page shows real people next to real results. Alt text describes the photo.
+ */
+export const AUDIENCE_PHOTOS: Record<string, { caption: string; toastTitle: string; toastNote: string; lead: string }> = {
+  landlords: { caption: "A printed rental contract on a table, with a model house and floor plans behind it", toastTitle: "Lease signed", toastNote: "14 Oak St · deposit paid", lead: "Applications, leases and deposits in one place." },
+  freelancers: { caption: "A freelancer in sunglasses working on a laptop by a pool", toastTitle: "Contract signed", toastNote: "Brightside Studio · 50% deposit in", lead: "Contracts signed and deposits in, from anywhere." },
+  accountants: { caption: "An accountant in a suit standing in front of shelves of tax and finance books", toastTitle: "W-2s received", toastNote: "The Parks · 3 of 4 documents", lead: "Every client's documents, without the chasing." },
+  "small-business": { caption: "A café owner at the till, holding a receipt", toastTitle: "New hire paperwork", toastNote: "Sam Lee · 4 of 4 received", lead: "New hires, contracts and invoices, sorted." },
+};
+
+/** Four photo cards, one per audience, each linking to its page. */
 export function NxAudiences({ t, lp }: { t: T; lp: LP }) {
   return (
     <section className="nx-section" id="who">
       <div className="nx-eyebrow">{t("Built for people who run on paperwork")}</div>
       <h2 className="nx-h2">{t("Pick your path. We'll set up the rest.")}</h2>
-      <div className="nx-aud-grid">
-        {AUDIENCES.map((a) => (
-          <Link key={a.slug} href={lp(`/for/${a.slug}`)} className="nx-aud">
-            <span className="nx-aud-ic" aria-hidden>
-              {a.icon}
-            </span>
-            <b>{t(a.navLabel)}</b>
-            <ul>
-              {a.swaps.map((s) => (
-                <li key={s.nowText}>{t(s.nowText)}</li>
-              ))}
-            </ul>
-            <span className="nx-aud-go">
-              {t("See how it works")} <span aria-hidden>→</span>
-            </span>
-          </Link>
-        ))}
+      <div className="nx-aud-grid photo">
+        {AUDIENCES.map((a) => {
+          const ph = AUDIENCE_PHOTOS[a.slug];
+          return (
+            <Link key={a.slug} href={lp(`/for/${a.slug}`)} className="nx-aud nx-aud-photo">
+              {ph && (
+                <span className="nx-aud-pic">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/people/${a.slug}.webp`} alt={t(ph.caption)} width={800} height={1000} loading="lazy" decoding="async" />
+                  <span className="nx-aud-chip" aria-hidden>
+                    <i>✓</i>
+                    <span>
+                      <b>{t(ph.toastTitle)}</b>
+                      <small>{t(ph.toastNote)}</small>
+                    </span>
+                  </span>
+                </span>
+              )}
+              <span className="nx-aud-body">
+                <span className="nx-aud-head">
+                  <span className="nx-aud-ic" aria-hidden>
+                    {a.icon}
+                  </span>
+                  <b>{t(a.navLabel)}</b>
+                </span>
+                {ph && <span className="nx-aud-promise">{t(ph.lead)}</span>}
+                <ul>
+                  {a.swaps.map((s) => (
+                    <li key={s.nowText}>{t(s.nowText)}</li>
+                  ))}
+                </ul>
+                <span className="nx-aud-go">
+                  {t("See how it works")} <span aria-hidden>→</span>
+                </span>
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
@@ -76,10 +108,24 @@ export function NxAudiences({ t, lp }: { t: T; lp: LP }) {
 /** "Start here": the audience's most-used tools and templates, straight under the hero. */
 export function NxStart({ t, lp, audience }: { t: T; lp: LP; audience: Audience }) {
   return (
-    <section className="nx-section nx-start" aria-labelledby="nx-start-h">
+    <section className={`nx-section nx-start ${AUDIENCE_PHOTOS[audience.slug] ? "with-pic" : ""}`} aria-labelledby="nx-start-h">
       <h2 id="nx-start-h" className="nx-start-h">
         {t("Start here")}
       </h2>
+      <div className="nx-start-wrap">
+      {AUDIENCE_PHOTOS[audience.slug] && (
+        <figure className="nx-start-pic">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/people/${audience.slug}.webp`} alt={t(AUDIENCE_PHOTOS[audience.slug].caption)} width={800} height={1000} loading="lazy" decoding="async" />
+          <figcaption className="nx-aud-chip">
+            <i aria-hidden>✓</i>
+            <span>
+              <b>{t(AUDIENCE_PHOTOS[audience.slug].toastTitle)}</b>
+              <small>{t(AUDIENCE_PHOTOS[audience.slug].toastNote)}</small>
+            </span>
+          </figcaption>
+        </figure>
+      )}
       <div className="nx-start-grid">
         {audience.start.map((x) => (
           <Link key={x.href} prefetch={x.href.startsWith("/go/") ? false : undefined} href={x.href.startsWith("/go/") ? x.href : lp(x.href)} className="nx-start-card">
@@ -95,6 +141,7 @@ export function NxStart({ t, lp, audience }: { t: T; lp: LP; audience: Audience 
             </span>
           </Link>
         ))}
+      </div>
       </div>
     </section>
   );
