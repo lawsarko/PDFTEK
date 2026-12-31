@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { starterBySlug } from "@/lib/esign-starters";
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
 import { MarketingNav, MarketingFooter } from "@/components/marketing";
@@ -115,6 +116,13 @@ export async function DocTemplatePage({ d }: { d: DocTemplate }) {
               </a>
             </div>
             <p className="nx-fine">{t("Free, no sign-up. The PDF has real form fields, so it also works in any PDF reader.")}</p>
+            {starterBySlug(d.slug) && (
+              <p className="nx-fine">
+                <Link prefetch={false} href={`/go/esign-starter?t=${d.slug}`}>
+                  {t("Send it again and again? Use it as an e-signature template")} <span aria-hidden>→</span>
+                </Link>
+              </p>
+            )}
           </div>
           <a className="nx-docprev-link" href={pdf} target="_blank" rel="noopener" aria-label={t("Open the PDF")}>
             <DocPreview d={d} alt={t("Preview of the {name} template", { name: t(d.heading).toLowerCase() })} />

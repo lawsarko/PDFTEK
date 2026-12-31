@@ -10,6 +10,7 @@ import { alternatesFor, getI18n } from "@/lib/i18n/server";
 import { hasToolStart } from "@/lib/tool-start";
 import { ToolStart } from "@/components/tool-start";
 import { ToolTile } from "@/components/tool-tile";
+import { EsignStartersSection } from "@/components/esign-starters-section";
 
 type P = { params: Promise<{ tool: string }> };
 
@@ -135,6 +136,8 @@ export default async function ToolPage({ params }: P) {
           ))}
         </ol>
       </section>
+
+      {tool.slug === "esignature-templates" && <EsignStartersSection t={t} />}
 
       <section className="mk-section" style={{ paddingTop: 40, paddingBottom: 40, maxWidth: 980 }}>
         <div className="mk-split" style={{ alignItems: "start" }}>

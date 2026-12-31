@@ -41,7 +41,8 @@ const NEW_TYPES: [FieldType, string][] = [
   ["initials", "Initials"],
 ];
 
-export function FormFiller({ wid, docId }: { wid: string; docId: string }) {
+export function FormFiller({ wid, docId, signTemplate = null }: { wid: string; docId: string; signTemplate?: string | null }) {
+  const [linked, setLinked] = useState<"yes" | "failed" | null>(null);
   const toast = useToast();
   const [data, setData] = useState<Loaded | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -341,6 +342,14 @@ export function FormFiller({ wid, docId }: { wid: string; docId: string }) {
         method: "POST",
         json: { values, signatures, flatten: opts.flatten, name: opts.name },
       });
+      if (signTemplate) {
+        try {
+          await api(`/api/sign-templates/${signTemplate}/document`, { method: "POST", json: { documentId: r.document.id } });
+          setLinked("yes");
+        } catch {
+          setLinked("failed");
+        }
+      }
       setSaved(r.document);
       const items = learnable(fields, values, profile);
       if (items.length) setLearn(items);
@@ -608,6 +617,8 @@ export function FormFiller({ wid, docId }: { wid: string; docId: string }) {
           busy={saving}
           result={saved}
           wid={wid}
+          signTemplate={signTemplate}
+          linked={linked}
           onSave={save}
           onClose={() => { setSaveOpen(false); setSaved(null); }}
         />

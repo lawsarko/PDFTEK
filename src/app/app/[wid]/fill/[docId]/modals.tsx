@@ -84,6 +84,8 @@ export function SaveModal({
   busy,
   result,
   wid,
+  signTemplate,
+  linked,
   onSave,
   onClose,
 }: {
@@ -93,6 +95,9 @@ export function SaveModal({
   busy: boolean;
   result: Doc | null;
   wid: string;
+  /** Filling an e-signature template's document: the saved copy becomes the template's document. */
+  signTemplate?: string | null;
+  linked?: "yes" | "failed" | null;
   onSave: (opts: { name: string; flatten: boolean }) => void;
   onClose: () => void;
 }) {
@@ -117,6 +122,23 @@ export function SaveModal({
           <p className="muted" style={{ margin: 0 }}>
             <b>{result.name}</b> is saved in your library. The blank form stays as it was, ready to fill again.
           </p>
+          {signTemplate && linked === "yes" && (
+            <div className="es-banner" style={{ textAlign: "left" }}>
+              <I.sign size={18} />
+              <div className="small">Your e-signature template now uses this filled copy. Every send, bulk send and signing link sends it.</div>
+            </div>
+          )}
+          {signTemplate && linked === "failed" && <div className="small error-text">The copy is saved, but your e-signature template couldn&apos;t be updated. Open the template and choose this document.</div>}
+          {signTemplate && linked === "yes" ? (
+            <div className="row wrap gap-8" style={{ justifyContent: "center" }}>
+              <Link className="btn btn-primary" href={`/app/${wid}/signatures?tab=templates&id=${signTemplate}`}>
+                <I.sign size={14} /> Back to my template
+              </Link>
+              <button className="btn" onClick={get} disabled={downloading}>
+                {downloading ? <span className="spinner" /> : <I.download size={14} />} Download PDF
+              </button>
+            </div>
+          ) : (
           <div className="row wrap gap-8" style={{ justifyContent: "center" }}>
             <button className="btn btn-primary" onClick={get} disabled={downloading}>
               {downloading ? <span className="spinner" /> : <I.download size={14} />} Download PDF
@@ -128,6 +150,7 @@ export function SaveModal({
               Open in workbench
             </Link>
           </div>
+          )}
         </div>
       </Modal>
     );
@@ -147,6 +170,7 @@ export function SaveModal({
       }
     >
       <div className="col gap-12">
+        {signTemplate && <div className="small muted">Saving also makes this filled copy the document your e-signature template sends. Leave the other signers&apos; signature, name and date boxes empty: they fill them when they sign.</div>}
         {missing.length > 0 && (
           <div className="notice">
             <b>{missing.length} required field{missing.length === 1 ? " is" : "s are"} empty:</b> {missing.slice(0, 4).map((f) => f.label).join(", ")}

@@ -10,6 +10,8 @@ import { I } from "@/components/icons";
 import { Menu, Modal } from "@/components/modal";
 import { notifyPaywall } from "@/components/paywall";
 import { useToast } from "@/components/toast";
+import type { Starter } from "@/lib/esign-starters";
+import { StarterGallery, StarterNext } from "./starters";
 
 type Role = { key: string; label: string; name?: string; email?: string };
 type Template = { id: string; name: string; title: string; message: string; sequential: boolean; documentId: string; documentName: string; pageCount: number; roles: Role[]; sent: number; activeLinks: number; updatedAt: number };
@@ -64,6 +66,7 @@ export function Signatures({ wid }: { wid: string }) {
   const [links, setLinks] = useState<SignLink[] | null>(null);
   const [payments, setPayments] = useState<Payments | null>(null);
   const [picking, setPicking] = useState(false);
+  const [made, setMade] = useState<{ starter: Starter; template: Template; documentId: string } | null>(null);
   const [sending, setSending] = useState<Template | null>(null);
   const [bulk, setBulk] = useState<Template | null>(null);
   const [linkFor, setLinkFor] = useState<Template | "pick" | null>(null);
@@ -228,7 +231,20 @@ export function Signatures({ wid }: { wid: string }) {
             )}
           </>
         ) : tab === "templates" ? (
-          templates!.length === 0 ? (
+          <div className="col gap-16">
+          {templates!.length === 0 && (
+            <StarterGallery<Template>
+              wid={wid}
+              member={member}
+              compact={false}
+              focus={params.get("starter")}
+              onMade={(m, st) => {
+                setMade({ starter: st, template: m.template, documentId: m.documentId });
+                void load();
+              }}
+            />
+          )}
+          {templates!.length === 0 ? (
             <div className="es-empty es-empty-lg">
               <I.layers size={28} />
               <b>Set it up once, send it forever</b>
@@ -239,7 +255,7 @@ export function Signatures({ wid }: { wid: string }) {
                 <li>Send it, bulk send it, or share a signing link</li>
               </ol>
               <button className="btn btn-primary" onClick={() => gate("Templates", () => setPicking(true))}>
-                <I.plus size={14} /> Create your first template
+                <I.plus size={14} /> Create from your own document
               </button>
             </div>
           ) : (
@@ -249,6 +265,7 @@ export function Signatures({ wid }: { wid: string }) {
                   key={t.id}
                   t={t}
                   highlight={highlight === t.id}
+                  fillHref={`/app/${wid}/fill/${t.documentId}?template=${t.id}`}
                   onSend={() => gate("Templates", () => setSending(t))}
                   onBulk={() => gate("Bulk send", () => setBulk(t))}
                   onLink={() => gate("Signing links", () => setLinkFor(t))}
@@ -257,7 +274,20 @@ export function Signatures({ wid }: { wid: string }) {
                 />
               ))}
             </div>
-          )
+          )}
+          {templates!.length > 0 && (
+            <StarterGallery<Template>
+              wid={wid}
+              member={member}
+              compact
+              focus={params.get("starter")}
+              onMade={(m, st) => {
+                setMade({ starter: st, template: m.template, documentId: m.documentId });
+                void load();
+              }}
+            />
+          )}
+          </div>
         ) : (
           <>
             {payments?.available && !payments.ready && (
@@ -332,6 +362,23 @@ export function Signatures({ wid }: { wid: string }) {
       </div>
 
       {picking && <PickDocModal wid={wid} onClose={() => setPicking(false)} onPick={(d) => router.push(`/app/${wid}/send/${d.id}?mode=template`)} />}
+      {made && (
+        <StarterNext
+          wid={wid}
+          starter={made.starter}
+          documentId={made.documentId}
+          templateId={made.template.id}
+          onClose={() => {
+            setMade(null);
+            setTab("templates");
+          }}
+          onSend={() => {
+            const t = made.template;
+            setMade(null);
+            setSending(t);
+          }}
+        />
+      )}
       {sending && <SendTemplateModal t={sending} onClose={() => setSending(null)} onSent={() => { setSending(null); void load(); setTab("envelopes"); }} />}
       {bulk && <BulkSendModal t={bulk} onClose={() => setBulk(null)} onSent={() => { void load(); }} />}
       {linkFor && (
@@ -446,7 +493,8 @@ function EnvelopeRow({ e, wid, onRemind, onCancel, onCopy }: { e: Envelope; wid:
   );
 }
 
-function TemplateCard({ t, highlight, onSend, onBulk, onLink, onEdit, onDelete }: { t: Template; highlight: boolean; onSend: () => void; onBulk: () => void; onLink: () => void; onEdit: () => void; onDelete: () => void }) {
+function TemplateCard({ t, highlight, fillHref, onSend, onBulk, onLink, onEdit, onDelete }: { t: Template; highlight: boolean; fillHref: string; onSend: () => void; onBulk: () => void; onLink: () => void; onEdit: () => void; onDelete: () => void }) {
+  const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (highlight) ref.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -463,6 +511,7 @@ function TemplateCard({ t, highlight, onSend, onBulk, onLink, onEdit, onDelete }
         <RowMenu
           items={[
             { label: "Edit fields and roles", onClick: onEdit },
+            { label: "Fill in the document", onClick: () => router.push(fillHref) },
             { label: "Delete template", danger: true, onClick: onDelete },
           ]}
         />

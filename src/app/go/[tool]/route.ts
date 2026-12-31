@@ -73,6 +73,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ tool: st
     const doc = await createDocument({ workspaceId, userId: user.id, name: docFileName(d), data, tags: ["template"] });
     return go(`/app/${workspaceId}/fill/${doc.id}`);
   }
+  // "Use as e-signature template": open the e-signature templates tab with that template's set-up.
+  if (tool === "esign-starter") {
+    const slug = new URL(req.url).searchParams.get("t") ?? "";
+    const { workspaceId } = await currentOrGuest(req);
+    return go(`/app/${workspaceId}/signatures?tab=templates${/^[a-z0-9-]{3,60}$/.test(slug) ? `&starter=${slug}` : ""}`);
+  }
   const target = TASKS[tool];
   if (target === undefined) return go("/");
   const { workspaceId } = await currentOrGuest(req);

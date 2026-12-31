@@ -1016,3 +1016,20 @@ button.fa-kpi:hover { box-shadow: var(--g-elev-2); transform: translateY(-1px); 
 .auth-work-opt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; color: var(--text-hi); cursor: pointer; transition: border-color .15s, background .15s; }
 .auth-work-opt:hover { border-color: var(--g-outline); }
 .auth-work-opt.on { border-color: var(--g-primary); background: var(--g-primary-container); color: var(--g-on-primary-container); font-weight: 500; }
+
+/* ---------- ready-made e-signature templates (public page) ---------- */
+.mk .est-group { margin-top: 28px; }
+.mk .est-group h3 { font-size: 15px; font-weight: 600; color: var(--g-primary); margin: 0 0 12px; letter-spacing: .01em; }
+.mk .est-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.mk .est-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; color: var(--text-hi); text-decoration: none; transition: box-shadow .2s, transform .2s, border-color .2s; }
+.mk .est-card:hover, .mk .est-card:focus-visible { transform: translateY(-2px); border-color: transparent; box-shadow: var(--g-elev-2); }
+.mk .est-pv { display: block; height: 170px; overflow: hidden; background: #f6f1ec; border-bottom: 1px solid var(--line); padding: 14px 18px 0; }
+.mk .est-pv img { display: block; width: 100%; height: auto; border-radius: 6px 6px 0 0; box-shadow: 0 6px 20px -8px rgba(60, 30, 10, .35); }
+.mk .est-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; flex: 1; }
+.mk .est-body b { font-size: 15px; font-weight: 600; }
+.mk .est-body small { color: var(--text-lo); font-size: 13px; }
+.mk .est-best { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.mk .est-best span { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #fbeee4; color: #8a3a0b; }
+.mk .est-go { margin-top: auto; padding-top: 10px; color: var(--g-primary); font-weight: 500; font-size: 14px; }
+@media (max-width: 1000px) { .mk .est-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .mk .est-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .mk .est-pv { height: 120px; padding: 10px 12px 0; } .mk .est-best { display: none; } }
