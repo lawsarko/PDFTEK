@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { PRODUCTS, FREE_LIMITS, FREE_MONTHLY, PRO_SEATS, TRIAL_DAYS, type ProductId, usd } from "@/lib/plans";
+import { PRODUCTS, FREE_LIMITS, FREE_MONTHLY, PRO_CLIENTS, PRO_SEATS, TRIAL_DAYS, type ProductId, usd } from "@/lib/plans";
 import { startCheckout } from "./paywall";
 import { I } from "./icons";
 import { useToast } from "./toast";
@@ -29,7 +29,10 @@ type Card = {
   note: string;
   /** What the list builds on, e.g. "Everything in Free, plus:". */
   lead: string;
+  /** The few benefits that decide the plan, always shown. */
   features: string[];
+  /** Everything else in the plan, behind "See all … features". */
+  more: string[];
   cta: string;
   product?: ProductId;
   href?: string;
@@ -45,8 +48,9 @@ export type TrialState = { state: "offer" } | null;
 
 /**
  * The plan cards: Free, Pro (always the highlighted choice) and Team, each with its button right
- * under the price and only the few benefits that decide it. The Day Pass sits in a slim strip
- * underneath for one-off jobs. Every detail lives in the "Compare plans" table.
+ * under the price and the four benefits that decide it; "See all … features" opens the rest in the
+ * card. The Day Pass sits in a slim strip underneath for one-off jobs. Every detail lives in the
+ * "Compare plans" table.
  * `current` shows "Your plan" instead of the button for the plan already active.
  */
 export function PlanCards({
@@ -64,6 +68,7 @@ export function PlanCards({
   const t = useT();
 
   const [yearly, setYearly] = useState(initialYearly);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const pro = yearly ? PRODUCTS.pro_year : PRODUCTS.pro_month;
   const proProduct: ProductId = pro === PRODUCTS.pro_year ? "pro_year" : "pro_month";
   const cards: Card[] = [
@@ -76,10 +81,17 @@ export function PlanCards({
       features: [
         t("Convert PDF to and from Word, Excel, PowerPoint and JPG"),
         t("Merge, split, compress, protect and OCR"),
-        t("Fill and sign forms yourself"),
+        t("Free lease builder, invoice and rent receipt makers"),
         t("{a} tasks a day, {b} with a free account", { a: FREE_LIMITS.guest.tasksPerDay, b: FREE_LIMITS.free.tasksPerDay }),
+      ],
+      more: [
+        t("Fill and sign forms yourself"),
+        t("Free fillable document templates: leases, contracts, NDAs and more"),
+        t("Scan with your camera and compare two documents"),
         t("Free account: edit {e} PDFs and send {s} for e-signature a month", { e: FREE_MONTHLY.edits, s: FREE_MONTHLY.sends }),
         t("1 AI form fill and 1 statement to Excel a month with a verified account"),
+        t("Open from and save to Google Drive, Dropbox and OneDrive"),
+        t("Invite friends: you both get a free Day Pass"),
       ],
       cta: t("Start free"),
       href: "/go/start",
@@ -94,9 +106,19 @@ export function PlanCards({
       features: [
         t("Unlimited tasks, files up to 100 MB"),
         t("Edit any PDF: text, images and true redaction"),
-        t("Send for e-signature, with templates and payment links"),
+        t("E-signatures with ready-made templates, bulk send and signing links"),
         t("400 AI credits a month: Ask AI, translate, statements to Excel"),
-        t("Automations, document requests and up to {n} people", { n: PRO_SEATS }),
+      ],
+      more: [
+        t("Clients: a branded portal for up to {n} clients, with document requests and messages", { n: PRO_CLIENTS }),
+        t("Collect payments when people sign (Stripe)"),
+        t("Document requests with automatic reminders"),
+        t("Automations and your own email address to forward files in"),
+        t("Fill many forms from a spreadsheet and bulk convert PDFs"),
+        t("Many statements or invoices into one spreadsheet"),
+        t("Read PDF: listen in 11 languages"),
+        t("Bulk send for signature to 200 people"),
+        t("Up to {n} people in your workspace", { n: PRO_SEATS }),
       ],
       cta: t("Go Pro"),
       product: proProduct,
@@ -120,10 +142,11 @@ export function PlanCards({
       lead: t("Everything in Pro, plus:"),
       features: [
         t("Unlimited people in one workspace"),
+        t("Unlimited clients in your client portal"),
         t("Shared library, roles and hand-offs"),
-        t("Bulk send for signature to 500 people"),
         t("1,500 AI credits a month, shared by the team"),
       ],
+      more: [t("Bulk send for signature to 500 people"), t("Invite as many teammates as you need, at no extra cost")],
       cta: t("Start Team"),
       product: "team_month",
     },
@@ -174,10 +197,21 @@ export function PlanCards({
               </div>
               <div className="price-lead">{c.lead}</div>
               <ul>
-                {c.features.map((f) => (
+                {(open[c.key] ? [...c.features, ...c.more] : c.features).map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
+              {c.more.length > 0 && (
+                <button type="button" className="price-more" aria-expanded={!!open[c.key]} onClick={() => setOpen((o) => ({ ...o, [c.key]: !o[c.key] }))}>
+                  {open[c.key] ? t("Show fewer") : t("See all {plan} features", { plan: c.name })}
+                  <I.chevron size={14} />
+                </button>
+              )}
+              {open[c.key] && (
+                <a href={current ? "/pricing#compare" : "#compare"} className="price-compare">
+                  {t("Compare every plan, feature by feature")} →
+                </a>
+              )}
             </div>
           );
         })}
@@ -186,7 +220,7 @@ export function PlanCards({
         <div className="grow">
           <b>{t("Need it just once?")}</b>{" "}
           <span className="muted">
-            {t("The Day Pass gives you everything in Pro for 24 hours, with 50 AI credits. {price}, pay once, nothing renews.", { price: usd(PRODUCTS.pass.cents) })}
+            {t("The Day Pass gives you Pro's tools for 24 hours (everything but Clients), with 50 AI credits. {price}, pay once, nothing renews.", { price: usd(PRODUCTS.pass.cents) })}
           </span>
         </div>
         {current === "pass" ? (

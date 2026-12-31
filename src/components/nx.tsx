@@ -30,7 +30,7 @@ export function nxHeroProps(t: T, lp: LP, signedIn: boolean, audience?: Audience
       ? { label: t(audience.actions.primary.label), href: audience.actions.primary.href.startsWith("/go/") ? audience.actions.primary.href : lp(audience.actions.primary.href) }
       : signedIn
         ? { label: t("Open your workbench"), href: "/app" }
-        : { label: t("Start free, no card"), href: "/go/start" },
+        : { label: t("Start free"), href: "/go/start" },
     secondary: audience
       ? { label: t(audience.actions.secondary.label), href: audience.actions.secondary.href.startsWith("/go/") ? audience.actions.secondary.href : lp(audience.actions.secondary.href), icon: "✦" }
       : { label: t("See how it works"), href: lp("/help") },

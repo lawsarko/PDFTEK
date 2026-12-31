@@ -155,7 +155,7 @@ export default async function AudiencePage({ params }: P) {
         <p className="nx-sub">{t("Free to start. Pro is free for {n} days when you need more.", { n: TRIAL_DAYS })}</p>
         <div className="nx-cta" style={{ justifyContent: "center" }}>
           <Link prefetch={false} className="nx-btn primary" href={start}>
-            {user ? t("Open your workbench") : t("Start free, no card")} <span aria-hidden>→</span>
+            {user ? t("Open your workbench") : t("Start free")} <span aria-hidden>→</span>
           </Link>
           <Link className="nx-btn" href={lp("/pricing")}>
             {t("See plans")}

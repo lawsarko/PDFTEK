@@ -130,9 +130,17 @@ export const PRICING_FAQ: [string, string][] = [
   ],
   [
     "Which plans include e-signature templates and signing links?",
-    "Day Pass, Pro and Team. They include reusable e-signature templates, bulk send (up to 100 people at a time with a Day Pass, 200 with Pro and 500 with Team) and public signing links. Signing links can collect payments through your own Stripe account, with no extra pdftek fee.",
+    "Day Pass, Pro and Team. They include reusable e-signature templates, ready-made templates for leases, NDAs, contracts and engagement letters, bulk send (up to 100 people at a time with a Day Pass, 200 with Pro and 500 with Team) and public signing links. Signing links can collect payments through your own Stripe account, with no extra pdftek fee.",
   ],
-  ["What does the Day Pass include?", `24 hours of everything in Pro: unlimited tasks, files up to ${PAID_LIMITS.maxFileMb} MB, Edit PDF, Read PDF and e-signatures, plus 50 AI credits. It doesn't renew.`],
+  ["What does the Day Pass include?", `24 hours of Pro's tools: unlimited tasks, files up to ${PAID_LIMITS.maxFileMb} MB, Edit PDF, Read PDF, e-signatures and ready-made templates, plus 50 AI credits. Clients and the client portal need Pro or Team. It doesn't renew.`],
+  [
+    "Are the lease builder, invoice makers and document templates free?",
+    "Yes, on every plan and without an account. Build a lease for your state or country, make invoices, rent receipts and inspection reports with your logo, and fill in document templates, then download them. Sending them for e-signature uses your free monthly sends, a Day Pass or Pro.",
+  ],
+  [
+    "Which plans include Clients and the client portal?",
+    `Pro includes Clients for up to ${PRO_CLIENTS} clients and Team for unlimited clients: client profiles, document requests with reminders, messages and a branded portal where clients sign in with an emailed code. It isn't part of the Day Pass.`,
+  ],
   ["Can I cancel Pro anytime?", "Yes. Cancel from Settings → Billing in one click; Pro stays active until the end of the period you paid for."],
   ["Is my data safe?", "Files are encrypted in transit, never sold or used to train AI, and files from visitors without an account are deleted after 24 hours."],
 ];

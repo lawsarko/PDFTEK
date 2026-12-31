@@ -1386,3 +1386,14 @@ body:has(.save-backdrop) .toasts { bottom: auto; top: calc(14px + env(safe-area-
 .st-next-item b { display: block; font-size: 14px; }
 .st-next-item small { display: block; color: var(--text-lo); font-size: 12px; }
 @media (max-width: 640px) { .st-modal { grid-template-columns: 1fr; } .st-pv.lg { max-height: 200px; } .st-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Plan cards: "See all … features" opens the rest of the list in the card. */
+.price-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 0; background: none; border: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--amber); cursor: pointer; }
+.price-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.price-more svg { transition: transform 0.2s ease; }
+.price-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.price-compare { font-size: 12.5px; color: var(--text-lo); text-decoration: underline; text-underline-offset: 3px; margin-top: -4px; }
+.price-compare:hover { color: var(--text-hi); }
+.price ul li { animation: price-in 0.25s ease both; }
+@keyframes price-in { from { opacity: 0; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .price ul li { animation: none; } }

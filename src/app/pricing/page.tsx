@@ -5,7 +5,7 @@ import { MarketingNav, MarketingFooter } from "@/components/marketing";
 import { CreditPacks, PlanCards, type TrialState } from "@/components/pricing";
 import { firstWorkspaceFor } from "@/lib/auth";
 import { canStartTrial } from "@/lib/billing";
-import { FREE_LIMITS, FREE_MONTHLY, PRICING_FAQ, PRODUCTS, PRO_SEATS, TRIAL_DAYS } from "@/lib/plans";
+import { FREE_LIMITS, FREE_MONTHLY, PRICING_FAQ, PRODUCTS, PRO_CLIENTS, PRO_SEATS, TRIAL_DAYS } from "@/lib/plans";
 import { Reveal } from "@/components/motion";
 import { I } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
@@ -15,7 +15,7 @@ import { getI18n } from "@/lib/i18n/server";
 export async function generateMetadata() {
   return pageMeta("/pricing", {
     title: "Pricing – Free PDF Tools, $1.99 Day Pass, Pro $5.99/mo",
-    description: "Free PDF tools for everyone, no sign-up. Day Pass $1.99 for 24 hours, Pro $5.99/month, Team $14.99/month for unlimited people, and pay-as-you-go AI credits that never expire.",
+    description: "Free PDF tools, lease builder, invoice makers and templates, no sign-up. Day Pass $1.99 for 24 hours, Pro $5.99/month with e-signatures and a client portal, Team $14.99/month for unlimited people, and AI credits that never expire.",
   });
 }
 export const dynamic = "force-dynamic";
@@ -75,10 +75,26 @@ function compareGroups(t: (s: string, v?: Record<string, string | number>) => st
         [t("AI form filler"), t("1 form / month"), credits, credits, credits],
         [t("Fill many forms from a spreadsheet"), false, true, true, true],
         [t("E-signature requests with audit certificates"), t("{n} / month (free account, verified email)", { n: FREE_MONTHLY.sends }), true, true, true],
+        [t("Ready-made e-signature templates (leases, NDAs, contracts and more)"), false, true, true, true],
         [t("Signing templates, bulk send and signing links"), false, true, true, true],
         [t("People per bulk send"), false, "100", "200", "500"],
         [t("Collect payments when people sign (Stripe)"), false, true, true, true],
         [t("Document requests (collect files from others)"), false, true, true, true],
+      ],
+    },
+    {
+      group: t("Templates and makers"),
+      rows: [
+        [t("Lease builder for your state or country"), true, true, true, true],
+        [t("Invoice, rent receipt and inspection report makers, with your logo"), true, true, true, true],
+        [t("Fillable document templates"), true, true, true, true],
+      ],
+    },
+    {
+      group: t("Clients"),
+      rows: [
+        [t("Branded client portal: sign in with an emailed code, no passwords"), false, false, t("Up to {n} clients", { n: PRO_CLIENTS }), unlimited],
+        [t("Client profiles, document requests, messages and a pipeline board"), false, false, true, true],
       ],
     },
     {
@@ -99,6 +115,7 @@ function compareGroups(t: (s: string, v?: Record<string, string | number>) => st
         [t("Your own email address: forward files straight into pdftek"), false, true, true, true],
         [t("Invite teammates"), false, t("Up to {n}", { n: PRO_SEATS - 1 }), t("Up to {n}", { n: PRO_SEATS - 1 }), unlimited],
         [t("Shared library, roles and hand-offs"), false, true, true, true],
+        [t("Invite friends: you both get a free Day Pass"), t("Free account"), true, true, true],
       ],
     },
   ];
@@ -165,7 +182,7 @@ export default async function Pricing() {
           <span style={{ color: "var(--amber)" }}>{trial ? t("Try Pro free for {days} days.", { days: TRIAL_DAYS }) : t("Simple, fair pricing.")}</span>
         </h1>
         <p className="mk-sub" style={{ margin: "14px auto 0" }}>
-          {t("Start with free tools, no account needed. Go Pro for unlimited tasks, editing, e-signatures and AI.")}
+          {t("Start with free tools, makers and templates, no account needed. Go Pro for unlimited tasks, editing, e-signatures, your client portal and AI.")}
         </p>
       </section>
       <section className="mk-section" style={{ paddingTop: 0 }}>
