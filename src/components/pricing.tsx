@@ -158,7 +158,7 @@ export function PlanCards({
           {t("Monthly")}
         </button>
         <button role="tab" aria-selected={yearly} className={yearly ? "on" : ""} onClick={() => setYearly(true)}>
-          {t("Yearly")} <span className="badge badge-good">{t("4 months free")}</span>
+          {t("Yearly")} <span className="badge badge-good">{t("2 months free")}</span>
         </button>
       </div>
       <div className="price-grid price-grid-3">
