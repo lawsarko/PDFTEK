@@ -136,9 +136,9 @@ export function PlanCards({
     {
       key: "team",
       name: t("Team"),
-      price: usd(PRODUCTS.team_month.cents),
+      price: yearly ? usd(Math.round(PRODUCTS.team_year.cents / 12)) : usd(PRODUCTS.team_month.cents),
       per: t("/month"),
-      note: t("Unlimited people"),
+      note: yearly ? t("{price} billed yearly", { price: usd(PRODUCTS.team_year.cents) }) : t("Unlimited people"),
       lead: t("Everything in Pro, plus:"),
       features: [
         t("Unlimited people in one workspace"),
@@ -148,7 +148,7 @@ export function PlanCards({
       ],
       more: [t("Bulk send for signature to 500 people"), t("Invite as many teammates as you need, at no extra cost")],
       cta: t("Start Team"),
-      product: "team_month",
+      product: yearly ? "team_year" : "team_month",
     },
   ];
   return (

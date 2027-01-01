@@ -27,7 +27,7 @@ export const EXTRA_TASK_CREDITS = 2;
 /** Minimum balance to start an AI request (the real cost is charged after it finishes). */
 export const AI_MIN_CREDITS = 5;
 
-export type ProductId = "pass" | "pro_trial" | "pro_month" | "pro_year" | "team_month" | "credits_250" | "credits_900" | "credits_3000";
+export type ProductId = "pass" | "pro_trial" | "pro_month" | "pro_year" | "team_month" | "team_year" | "credits_250" | "credits_900" | "credits_3000";
 export type Product = {
   name: string;
   description: string;
@@ -62,6 +62,7 @@ export const PRODUCTS: Record<ProductId, Product> = {
   pro_month: { name: "pdftek Pro", description: "Unlimited tasks, Edit PDF, Read PDF, e-signatures, up to 5 people and 400 AI credits every month.", cents: 599, mode: "subscription", interval: "month", plan: "pro" },
   pro_year: { name: "pdftek Pro (yearly)", description: "Everything in Pro, billed yearly: 2 months free.", cents: 5999, mode: "subscription", interval: "year", plan: "pro" },
   team_month: { name: "pdftek Team", description: "Everything in Pro for unlimited people, with 1,500 AI credits every month.", cents: 1499, mode: "subscription", interval: "month", plan: "business" },
+  team_year: { name: "pdftek Team (yearly)", description: "Everything in Team, billed yearly: 2 months free.", cents: 14999, mode: "subscription", interval: "year", plan: "business" },
   credits_250: { name: "250 AI credits", description: "Pay as you go. Credits never expire.", cents: 299, mode: "payment", credits: 250 },
   credits_900: { name: "900 AI credits", description: "Pay as you go. Credits never expire.", cents: 899, mode: "payment", credits: 900 },
   credits_3000: { name: "3,000 AI credits", description: "Pay as you go. Credits never expire.", cents: 2499, mode: "payment", credits: 3000 },

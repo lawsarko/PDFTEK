@@ -33,7 +33,7 @@ export function AuthForm({
   // Arriving from "Go Pro" / "Start Team": say why an account is needed first.
   const planId = params.get("plan");
   const plan =
-    planId === "team_month"
+    planId === "team_month" || planId === "team_year"
       ? "pdftek Team"
       : planId === "pro_trial"
         ? t("your {days}-day free trial of pdftek Pro", { days: TRIAL_DAYS })

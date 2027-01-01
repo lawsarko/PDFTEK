@@ -73,6 +73,7 @@ const PURCHASED: Record<string, string> = {
   pro_month: "Welcome to pdftek Pro! Unlimited tasks, editing, e-signatures and 400 AI credits are ready.",
   pro_year: "Welcome to pdftek Pro! Unlimited tasks, editing, e-signatures and 400 AI credits are ready.",
   team_month: "Welcome to pdftek Team! Invite your teammates from the account menu → Members.",
+  team_year: "Welcome to pdftek Team! Invite your teammates from the account menu → Members.",
   credits_250: "250 credits added.",
   credits_900: "900 credits added.",
   credits_3000: "3,000 credits added.",
