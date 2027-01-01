@@ -20,7 +20,7 @@ export async function MarketingNav({ signedIn }: { signedIn: boolean }) {
           {t("Help")}
         </Link>
         <Link href={lp("/pricing")} className="mk-link hide-mobile">
-          {t("Plans")}
+          {t("Pricing")}
         </Link>
         {signedIn ? (
           <Link className="btn btn-primary btn-sm" href="/app">
@@ -73,7 +73,7 @@ export async function MarketingFooter() {
           <Link href={lp("/rent-receipt-generator")}>{t("Rent receipt maker")}</Link>
           <Link href={lp("/invoice-generator")}>{t("Invoice maker")}</Link>
           <Link href={lp("/property-inspection-report")}>{t("Inspection report maker")}</Link>
-          <Link href={lp("/pricing")}>{t("Plans")}</Link>
+          <Link href={lp("/pricing")}>{t("Pricing")}</Link>
           <Link href={`${lp("/")}#convert`}>{t("Convert")}</Link>
           <Link href={`${lp("/")}#features`}>{t("Features")}</Link>
           <Link href={lp("/help")}>{t("Help Center")}</Link>

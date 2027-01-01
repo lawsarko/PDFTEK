@@ -356,7 +356,7 @@ export function MarketingMenu() {
             </div>
             <Panel groups={[...TOOLS, ...SIGN, ...TEMPLATES, ...AI, ...SOLUTIONS]} onPick={() => setSheet(false)} />
             <div className="row gap-16 wrap small" style={{ marginTop: 16 }}>
-              <Link href={lp("/pricing")} onClick={() => setSheet(false)}>{t("Plans")}</Link>
+              <Link href={lp("/pricing")} onClick={() => setSheet(false)}>{t("Pricing")}</Link>
               <Link href={lp("/help")} onClick={() => setSheet(false)}>{t("Help")}</Link>
               <Link href={lp("/login")} onClick={() => setSheet(false)}>{t("Sign in")}</Link>
             </div>
