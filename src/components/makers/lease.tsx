@@ -98,7 +98,7 @@ export function LeaseMaker() {
 
   const tenants = v.tenants.length ? v.tenants : [""];
   const missing = needsRegion
-    ? t("Choose the {what}.", { what: (country.regionLabel ?? "region").toLowerCase() })
+    ? t("Choose the {what}.", { what: t(country.regionLabel ?? "region").toLowerCase() })
     : !v.landlord.name.trim()
       ? t("Add the landlord's name.")
       : !tenants.some((x) => x.trim())
@@ -422,7 +422,7 @@ export function LeaseMaker() {
             <b>{needsRegion ? t(country.name) : place.label || t(country.name)}</b>
           </div>
           {needsRegion ? (
-            <p className="mkr-rules-empty">{t("Choose the {what} to see its rules.", { what: (country.regionLabel ?? "region").toLowerCase() })}</p>
+            <p className="mkr-rules-empty">{t("Choose the {what} to see its rules.", { what: t(country.regionLabel ?? "region").toLowerCase() })}</p>
           ) : official ? (
             <p className="mkr-rules-empty">{t("The law here sets the lease form, so use the official one.")}</p>
           ) : (

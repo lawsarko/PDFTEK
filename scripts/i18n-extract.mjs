@@ -36,6 +36,9 @@ const SITE_FILES = [
   "src/components/makers/rent-receipt.tsx",
   "src/components/makers/invoice.tsx",
   "src/components/makers/inspection.tsx",
+  "src/components/makers/brand.tsx",
+  "src/components/makers/lease.tsx",
+  "src/lib/contact.ts",
 ];
 
 const ATTRS = new Set(["placeholder", "title", "aria-label", "alt", "label"]);
