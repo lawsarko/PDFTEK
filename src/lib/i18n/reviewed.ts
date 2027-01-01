@@ -1,5 +1,7 @@
 import ES from "../../i18n/reviewed/es.json";
 import ZH_CN from "../../i18n/reviewed/zh-cn.json";
+import ZH_TW from "../../i18n/reviewed/zh-tw.json";
+import MS from "../../i18n/reviewed/ms.json";
 
 /**
  * Human-reviewed translations, kept in the repository. They always win over the machine
@@ -14,12 +16,20 @@ import ZH_CN from "../../i18n/reviewed/zh-cn.json";
  * the pages for landlords, freelancers, accountants and small businesses, the Help Center, sign-in,
  * contact, terms and privacy), written for readers in mainland China and Singapore.
  *
- * Both also cover the main button and menu labels of the app, so the Help Center's steps match
+ * Traditional Chinese (zh-tw): the same coverage as zh-cn, rewritten from it in Taiwan usage
+ * (檔案, 軟體, 影片, 登入, 範本, 房客, 入口網站, 「」 quotes) for readers in Taiwan, Hong Kong and Singapore.
+ *
+ * Malay (ms): the same coverage, handwritten in standard Malaysian Malay (Bahasa Melayu) for readers
+ * in Malaysia, Singapore and Brunei, addressing the reader as "anda" (muat naik, fail, templat, penyewa).
+ *
+ * All of them also cover the main button and menu labels of the app, so the Help Center's steps match
  * what people see on screen.
  */
 export const REVIEWED: Record<string, Record<string, string>> = {
   es: ES as Record<string, string>,
   "zh-cn": ZH_CN as Record<string, string>,
+  "zh-tw": ZH_TW as Record<string, string>,
+  ms: MS as Record<string, string>,
 };
 
 /**
@@ -45,6 +55,32 @@ Glossary (use exactly these terms):
 - lease: 租约 · lease builder: 租约生成器 · invoice maker: 发票生成器 · rent receipt: 租金收据 · inspection report: 验房报告 · engagement letter: 委托书 · NDA: 保密协议
 - bank statement: 银行对账单 · transaction: 交易 · balance: 余额 · invoice: 发票 · line item: 明细项目 · receipt: 收据 · spreadsheet: 电子表格 · workbook: 工作簿
 - Settings → Billing: 设置 → 账单 · Members: 成员`,
+  },
+  "zh-tw": {
+    version: 2,
+    notes: `Write natural Traditional Chinese (Taiwan usage) for readers in Taiwan, Hong Kong and Singapore, the way a good Taiwanese SaaS product would say it, never a word-for-word calque of the English. Address the reader as "你" (not "您"). Use full-width punctuation (，。：；？！「」（）), put a space between Chinese and Latin letters or numbers ("上傳 PDF"、"每月 400 個 AI 點數"), and keep prices as in English ($5.99). Keep short buttons short.
+Glossary (use exactly these terms):
+- upload / download: 上傳 / 下載 · file / document: 檔案 / 文件 · sign up / sign in: 註冊 / 登入 · account: 帳號 · email: 電子郵件 · settings: 設定 · search: 搜尋 · menu: 選單 · click: 點選
+- workspace: 工作區 · workbench: 工作台 · library: 文件庫 · trash: 垃圾桶 · version history: 版本歷史
+- Free plan: 免費版 · Day Pass: 一日通行證 · free trial: 免費試用 · Upgrade: 升級 · AI credits: AI 點數 · top up: 加值 · task: 任務 · Ask AI: 問 AI · Use AI: 使用 AI
+- merge / split / compress / rotate: 合併 / 分割 / 壓縮 / 旋轉 · watermark: 浮水印 · redact: 塗黑 · OCR: OCR（文字辨識）· template: 範本 · print: 列印 · video: 影片 · software: 軟體
+- e-signature: 電子簽名 · signer: 簽署人 · signing link: 簽署連結 · bulk send: 批次傳送 · audit trail: 稽核記錄 · document request: 檔案收集 · check out: 簽出
+- Clients: 客戶 · client portal: 客戶入口網站 · landlord / tenant: 房東 / 房客 · freelancer: 自由工作者 · accountant: 會計師 · small business: 小型企業
+- lease: 租約 · lease builder: 租約產生器 · invoice: 發票 · rent receipt: 租金收據 · inspection report: 驗屋報告 · NDA: 保密協議 · bank statement: 銀行對帳單 · spreadsheet: 試算表`,
+  },
+  ms: {
+    version: 2,
+    notes: `Write natural, standard Malaysian Malay (Bahasa Melayu) for readers in Malaysia, Singapore and Brunei, the way a good Malaysian SaaS product would say it, never a word-for-word calque of the English. Address the reader as "anda". Keep short buttons short, keep brand and plan names (pdftek, Pro, Team) and prices as in English ($5.99), and use «» for quoted labels.
+Glossary (use exactly these terms):
+- upload / download: muat naik / muat turun · file: fail · document: dokumen · tool: alat · sign up / sign in / sign out: daftar / log masuk / log keluar · account: akaun · email: e-mel · password: kata laluan
+- workspace: ruang kerja · workbench: meja kerja · library: pustaka · trash: tong sampah · version history: sejarah versi · settings: Tetapan · billing: bil · Home: Laman Utama
+- Free plan: Percuma · Day Pass: Pas Sehari · free trial: percubaan percuma · Upgrade: Naik taraf · top up: tambah nilai · AI credits: kredit AI · task: tugas · Ask AI: Tanya AI · Use AI: Guna AI
+- convert: tukar ("PDF ke Word") · merge / split / compress / rotate: gabung / pisah / mampat / putar · organize pages: susun halaman · watermark: tera air · redact: hitamkan · OCR: OCR · scan: imbas / imbasan · searchable: boleh dicari
+- fill a form: isi borang · e-signature: e-tandatangan · request signature: minta tandatangan · signer: penandatangan · signing link: pautan tandatangan · bulk send: hantar pukal · template: templat · maker: penjana · audit trail: jejak audit · certificate of completion: sijil penyempurnaan · one-time code: kod sekali guna
+- document request: permintaan dokumen · checklist: senarai semak · check out / check in: daftar keluar / daftar masuk · hand off: serahkan
+- Clients: Klien · client portal: portal klien · landlord / tenant: tuan rumah / penyewa · freelancer: pekerja bebas · accountant: akauntan · bookkeeper: penyimpan kira · small business: perniagaan kecil · engagement letter: surat lantikan · onboarding: pendaftaran
+- lease: perjanjian sewa · lease builder: pembina perjanjian sewa · rent: sewa · deposit: deposit · addendum: adendum · inspection report: laporan pemeriksaan · invoice: invois · receipt: resit · line item: butiran
+- bank statement: penyata bank · transaction: transaksi · balance: baki · spreadsheet: hamparan · Plans: Pelan · Pricing: Harga · Help Center: Pusat Bantuan · Start free: Mula percuma · Solutions: Penyelesaian`,
   },
   es: {
     version: 3,
