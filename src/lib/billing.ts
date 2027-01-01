@@ -413,6 +413,16 @@ export function workspaceHasMembership(workspaceId: string) {
   return Boolean(ws.pass_until && ws.pass_until > now());
 }
 
+/**
+ * For public tools that need a membership (the document makers): the first of this user's
+ * workspaces with a Day Pass, Pro, Team or a running trial, or null if none has one.
+ */
+export function memberWorkspaceFor(user: { id: string; email: string }): string | null {
+  const ids = all<{ workspace_id: string }>("SELECT workspace_id FROM memberships WHERE user_id = ? ORDER BY created_at", user.id).map((r) => r.workspace_id);
+  if (isAdmin(user.email)) return ids[0] ?? null;
+  return ids.find((w) => workspaceHasMembership(w)) ?? null;
+}
+
 export function workspaceCanUseAi(workspaceId: string) {
   const ws = wsBilling(workspaceId);
   const allowance = ws.allowance_expires_at && ws.allowance_expires_at > now() ? ws.allowance_credits : 0;

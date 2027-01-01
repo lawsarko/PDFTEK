@@ -29,7 +29,7 @@ export function GET() {
       out.push("", `Also available in other languages, e.g. ${base}${localizePath(`/${t.slug}`, "es")} (Spanish), ${base}${localizePath(`/${t.slug}`, "fr")} (French).`, "");
     }
   }
-  out.push("## Free document makers", "");
+  out.push("## Document makers (download with the free Pro trial, a Day Pass, Pro or Team)", "");
   for (const m of MAKERS) {
     out.push(`### ${m.name}`, "", `URL: ${base}/${m.slug}`, "", m.description, "", m.lead, "", "How to:");
     m.steps.forEach((st, i) => out.push(`${i + 1}. ${st.title}: ${st.body}`));

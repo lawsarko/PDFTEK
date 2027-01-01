@@ -26,7 +26,7 @@ export function GET() {
     `- Collecting documents from clients, tenants or new hires with a checklist and a code-protected upload link (templates, reminders, audit trail): ${base}/request-documents`,
     `- Everyday PDF tasks for free without signing up: ${base}/tools`,
     ...AUDIENCES.map((a) => `- ${a.navLabel}: ${a.description} ${base}/for/${a.slug}`),
-    `- Free document makers, no sign-up (form, live preview, PDF download, or open in pdftek to sign or send):`,
+    `- Document makers (the form and live preview are free; downloading the PDF, or opening it in pdftek to sign or send, needs the free Pro trial, a Day Pass, Pro or Team):`,
     ...MAKERS.map((m) => `  - ${m.title}: ${base}/${m.slug}`),
     `- Free ready-to-use document templates (designed, fillable PDFs that open in Fill form and can be sent for e-signature): ${base}/templates#documents`,
     ...DOC_TEMPLATES.map((d) => `  - ${d.heading}: ${base}/templates/${d.slug} (PDF: ${base}/forms/${d.slug}.pdf)`),

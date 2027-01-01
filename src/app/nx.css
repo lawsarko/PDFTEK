@@ -632,3 +632,13 @@ select.mkr-in option { background: var(--nx-ink-2); color: var(--nx-text); }
 
 /* Short headings (makers, templates) may wrap their coloured line on narrow phones and in longer languages. */
 .nx-h1-sm em { white-space: normal; }
+
+/* Upgrade window on dark pages (e.g. a maker's download): plan cards readable on the dark panel. */
+:root:has(.mk.nx) .modal-head, :root:has(.mk.nx) .modal-foot { border-color: var(--nx-line); }
+:root:has(.mk.nx) .modal .muted, :root:has(.mk.nx) .modal .tiny.muted { color: var(--nx-text-2); }
+:root:has(.mk.nx) .modal .faint { color: var(--nx-text-3); }
+:root:has(.mk.nx) .plan-option { background: var(--nx-ink-3); border: 1px solid var(--nx-line-2); color: var(--nx-text); }
+:root:has(.mk.nx) .plan-option:hover:not(:disabled) { background: #1f2330; border-color: rgba(255, 150, 70, .55); }
+:root:has(.mk.nx) .plan-option.featured { background: linear-gradient(180deg, rgba(255, 140, 60, .16), rgba(255, 140, 60, .05)), var(--nx-ink-3); border-color: rgba(255, 150, 70, .55); }
+:root:has(.mk.nx) .plan-option .plan-price { color: var(--nx-text); }
+:root:has(.mk.nx) .trial-offer { background: rgba(255, 140, 60, .10); border-color: rgba(255, 150, 70, .45); color: var(--nx-text); }

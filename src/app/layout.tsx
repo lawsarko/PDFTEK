@@ -27,7 +27,7 @@ const TAG_IDS = [GA_ID, ADS_ID].filter(Boolean);
 
 const SITE = (process.env.APP_URL || "https://pdftek.com").replace(/\/$/, "");
 const DESCRIPTION =
-  "Free online PDF tools: convert PDF to Word, Excel and JPG and back, merge, compress, edit, e-sign and translate PDFs, plus free lease, invoice and rent receipt makers and ready-made templates. No sign-up needed.";
+  "Free online PDF tools: convert PDF to Word, Excel and JPG and back, merge, compress, edit, e-sign and translate PDFs, plus a lease builder, invoice and rent receipt makers and free templates. Free tools need no sign-up.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, info, locale } = await getI18n();

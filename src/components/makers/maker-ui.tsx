@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "../i18n";
 import { I } from "../icons";
 import { MAKER_CURRENCIES, PDF_LABEL_LOCALES, type MakerKind } from "@/lib/makers";
+import { PRODUCTS, TRIAL_DAYS, usd } from "@/lib/plans";
+import { notifyPaywall } from "../paywall";
 
 /** Form state remembered in this browser (next month's receipt, the next invoice…). */
 export function useStored<T extends object>(key: string, initial: T) {
@@ -133,6 +135,14 @@ export function MakerActions({
       });
       if (!res.ok) {
         const j = await res.json().catch(() => null);
+        if (res.status === 402 && j?.code === "membership_required") {
+          // Downloading needs the free Pro trial (or a Day Pass, Pro or Team): what's typed in stays saved here.
+          notifyPaywall({
+            code: "membership_required",
+            message: t("Download it with the free Pro trial: {days} days free, then {price}/month, cancel anytime. A Day Pass, Pro or Team works too.", { days: TRIAL_DAYS, price: usd(PRODUCTS.pro_trial.cents) }),
+          });
+          return;
+        }
         throw new Error(j?.error || t("Something went wrong. Please try again."));
       }
       if (save) {

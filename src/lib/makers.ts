@@ -1,6 +1,6 @@
 /**
- * Free document makers: rent receipts, invoices, property inspection reports and leases. Each is a public
- * page (no sign-up) with a form, a live preview and a PDF download; "Open in pdftek" puts the PDF
+ * Document makers: rent receipts, invoices, property inspection reports and leases. Each is a public
+ * page (anyone can fill it in; downloading needs the free Pro trial, a Day Pass, Pro or Team) with a form, a live preview and a PDF download; "Open in pdftek" puts the PDF
  * in the visitor's workbench, where it can be signed, sent for signature or sent with a payment link.
  * This file holds the page copy (shared by the pages, sitemap and llms.txt).
  */
@@ -32,10 +32,10 @@ export const MAKERS: Maker[] = [
     slug: "rent-receipt-generator",
     audience: "landlords",
     name: "Rent receipt maker",
-    title: "Free rent receipt generator with your logo (PDF)",
+    title: "Rent receipt generator with your logo (PDF)",
     description:
-      "Make rent receipts in seconds: landlord, tenant, property, amount and payment method, with your logo or one you design. One receipt or a full year at once. Free PDF, no sign-up, no watermark.",
-    kicker: "Free for landlords · no sign-up",
+      "Make rent receipts in seconds: landlord, tenant, property, amount and payment method, with your logo or one you design. One receipt or a full year at once. Download the PDF with the free Pro trial.",
+    kicker: "For landlords · one month or a whole year",
     h1: "Rent receipts,",
     emphasis: "in ten seconds.",
     lead: "Fill in the property, tenant and amount once. Download a clean PDF receipt, or a whole year of monthly receipts in one file. Your details are remembered on this device for next month.",
@@ -51,7 +51,7 @@ export const MAKERS: Maker[] = [
       "Tenants often need a year of receipts for tax returns, benefits or a mortgage. Make all 12 at once.",
     ],
     faq: [
-      { question: "Is the rent receipt generator free?", answer: "Yes. Making and downloading receipts is free, with no sign-up and no watermark." },
+      { question: "Do I have to pay to download the receipts?", answer: "Filling in the form and the live preview are free. To download the receipts, or open them in pdftek to sign or send, start the free Pro trial or use a Day Pass, Pro or Team. There's no watermark." },
       {
         question: "What should a rent receipt include?",
         answer: "Usually the date paid, the amount, the period it covers, the property address, the tenant's and landlord's names, how it was paid, and a receipt number. Some places have their own rules, so check what applies where you rent.",
@@ -67,10 +67,10 @@ export const MAKERS: Maker[] = [
     slug: "invoice-generator",
     audience: "freelancers",
     name: "Invoice maker",
-    title: "Free invoice generator with your logo (PDF)",
+    title: "Invoice generator with your logo (PDF)",
     description:
-      "Create a professional invoice in a minute: upload or design your logo, add your client and line items, and tax, discount and totals are worked out for you. Free PDF, no sign-up, no watermark.",
-    kicker: "Free for freelancers · no sign-up",
+      "Create a professional invoice in a minute: upload or design your logo, add your client and line items, and tax, discount and totals are worked out for you. Download the PDF with the free Pro trial.",
+    kicker: "For freelancers · totals and tax worked out",
     h1: "Invoices that look",
     emphasis: "like you mean it.",
     lead: "Add your client and line items. Totals, tax and discount are worked out as you type. Download a clean PDF in any currency. Your business details are remembered on this device for the next invoice.",
@@ -86,7 +86,7 @@ export const MAKERS: Maker[] = [
       "Add your payment details (bank or payment link) in the notes, so nobody has to ask.",
     ],
     faq: [
-      { question: "Is the invoice generator free?", answer: "Yes. Making and downloading invoices is free, with no sign-up and no watermark." },
+      { question: "Do I have to pay to download the invoice?", answer: "Filling in the form and the live preview are free. To download the invoice, or open it in pdftek to sign or send, start the free Pro trial or use a Day Pass, Pro or Team. There's no watermark." },
       { question: "Which currencies can I use?", answer: "Any of the common currencies, including USD, EUR, GBP, CAD, AUD, NGN, INR, ZAR and more. Amounts are formatted for the currency you pick." },
       { question: "Can I add tax and discounts?", answer: "Yes. Set a tax rate in percent and a discount amount; the subtotal, tax and total are calculated for you." },
       { question: "Is my information stored?", answer: "Your details are kept in this browser so the next invoice is quicker. The PDF is made on our server and not kept unless you choose Open in pdftek." },
@@ -99,9 +99,9 @@ export const MAKERS: Maker[] = [
     slug: "property-inspection-report",
     audience: "landlords",
     name: "Inspection report maker",
-    title: "Free property inspection report template (PDF)",
+    title: "Property inspection report maker (PDF)",
     description:
-      "Make a move-in, move-out or routine property inspection report: room by room condition, notes, photos, meter readings and keys. Free PDF with signature lines, no sign-up.",
+      "Make a move-in, move-out or routine property inspection report: room by room condition, notes, photos, meter readings and keys. Download a PDF with signature lines with the free Pro trial.",
     kicker: "Move-in · move-out · routine",
     h1: "Inspection reports",
     emphasis: "with the photos in.",
@@ -118,7 +118,7 @@ export const MAKERS: Maker[] = [
       "Get the tenant to sign the move-in report. A signed report is much harder to dispute later.",
     ],
     faq: [
-      { question: "Is the inspection report maker free?", answer: "Yes. Making and downloading reports is free, with no sign-up and no watermark." },
+      { question: "Do I have to pay to download the report?", answer: "Filling in the form and the live preview are free. To download the report, or open it in pdftek to sign or send, start the free Pro trial or use a Day Pass, Pro or Team. There's no watermark." },
       { question: "Can I add photos?", answer: "Yes, up to 4 per room and 24 in total, straight from your phone's camera. They're resized so the PDF stays small enough to email." },
       { question: "Can the tenant sign it?", answer: "Yes. Choose Open in pdftek, then send it for e-signature. Signing works on any phone and adds a certificate of completion." },
       { question: "Is my information stored?", answer: "The rooms you set up are kept in this browser; photos are not. The PDF is made on our server and not kept unless you choose Open in pdftek." },
@@ -130,10 +130,10 @@ export const MAKERS: Maker[] = [
     slug: "lease-agreement-generator",
     audience: "landlords",
     name: "Lease builder",
-    title: "Free lease agreement generator by state and country (PDF)",
+    title: "Lease agreement generator by state and country (PDF)",
     description:
       "Build a residential lease for your state or country: answer a few questions and get a clear, ready-to-sign PDF with the right local notes, disclosures and addenda. Where the law requires a government form, we point you to it.",
-    kicker: "Free for landlords · every US state and 12 countries",
+    kicker: "For landlords · every US state and 12 countries",
     h1: "A lease that fits",
     emphasis: "where you rent.",
     lead: "Pick where the home is, answer plain questions about the people, rent and rules, and get a ready-to-sign lease. pdftek shows the local rules as you go, adds the disclosures your state needs, and tells you when the law requires an official form instead.",
@@ -145,11 +145,11 @@ export const MAKERS: Maker[] = [
     tips: [
       "Name every adult who will live in the home as a tenant, so each of them is responsible for the whole rent.",
       "Write down who pays each utility. It's the most common argument between landlords and tenants.",
-      "Do a move-in check with photos and both signatures. Our free inspection report maker does this in minutes.",
+      "Do a move-in check with photos and both signatures. Our inspection report maker does this in minutes.",
       "Local rules change often. Check the rules shown for your area against the official source before you sign.",
     ],
     faq: [
-      { question: "Is the lease generator free?", answer: "Yes. Building and downloading the lease is free, with no sign-up and no watermark." },
+      { question: "Do I have to pay to download the lease?", answer: "Filling in the form and the live preview are free. To download the lease, or open it in pdftek to sign or send, start the free Pro trial or use a Day Pass, Pro or Team. There's no watermark." },
       {
         question: "Does it follow my state's law?",
         answer: "It shows the main rules for your state, such as deposit limits, return deadlines and notice for entry, with the law they come from, and warns you when an answer goes over a limit. It adds the disclosures we know your state requires. Rules change and local cities add their own, so check them before signing, and ask a lawyer about anything important.",

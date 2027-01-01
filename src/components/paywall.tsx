@@ -111,6 +111,20 @@ export function PaywallHost() {
       // Whether to offer the free trial (accounts that haven't had one) or an account (guests).
       setEnt(null);
       if (w) void fetch(`/api/workspaces/${w}/usage`).then((r) => (r.ok ? r.json() : null)).then(setEnt).catch(() => {});
+      else {
+        // A website page (e.g. a document maker): look up the visitor's own workspace. Visitors
+        // without a session are offered the trial too (they create an account on the way).
+        void fetch("/api/me")
+          .then((r) => (r.ok ? r.json() : null))
+          .then(async (me: { workspaces?: { id: string }[] } | null) => {
+            const id = me?.workspaces?.[0]?.id;
+            if (!id) return setEnt({ guest: true, membership: false, trialAvailable: true } as Entitlements);
+            setWid(id);
+            const e = await fetch(`/api/workspaces/${id}/usage`).then((r) => (r.ok ? r.json() : null));
+            if (e) setEnt(e);
+          })
+          .catch(() => {});
+      }
     };
     window.addEventListener("pdftek:paywall", open);
     const url = new URL(window.location.href);

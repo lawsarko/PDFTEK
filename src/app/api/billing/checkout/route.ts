@@ -5,6 +5,10 @@ import { get } from "@/lib/db";
 import { PRODUCTS, canStartTrial, fakePayments, fulfill, paymentsEnabled, type ProductId } from "@/lib/billing";
 import { stripe } from "@/lib/stripe";
 import { id } from "@/lib/ids";
+import { MAKERS } from "@/lib/makers";
+
+/** Maker pages (optionally under a language prefix): people who start the trial there come back to download. */
+const MAKER_PAGE = new RegExp(`^(/[a-z]{2}(-[a-z]{2})?)?/(${MAKERS.map((m) => m.slug).join("|")})([?#]|$)`);
 
 const Input = z.object({
   product: z.enum(Object.keys(PRODUCTS) as [ProductId, ...ProductId[]]),
@@ -46,7 +50,7 @@ export const POST = route(async (req) => {
   // (mid-task, e.g. the upgrade window while editing), or to their workbench when they bought from a
   // website page such as Pricing.
   const asked = input.returnTo?.startsWith("/") && !input.returnTo.startsWith("//") ? input.returnTo : "";
-  const back = asked.startsWith(`/app/${wid}`) ? asked : `/app/${wid}`;
+  const back = asked.startsWith(`/app/${wid}`) || MAKER_PAGE.test(asked) ? asked : `/app/${wid}`;
 
   if (fakePayments()) {
     const sessionId = id("fake_");

@@ -15,7 +15,7 @@ import { getI18n } from "@/lib/i18n/server";
 export async function generateMetadata() {
   return pageMeta("/pricing", {
     title: "Pricing – Free PDF Tools, $1.99 Day Pass, Pro $5.99/mo",
-    description: "Free PDF tools, lease builder, invoice makers and templates, no sign-up. Day Pass $1.99 for 24 hours, Pro $5.99/month with e-signatures and a client portal, Team $14.99/month for unlimited people, and AI credits that never expire.",
+    description: "Free PDF tools and fillable templates. Day Pass $1.99 for 24 hours, Pro $5.99/month with the lease builder, invoice makers, e-signatures and a client portal (3 days free), Team $14.99/month for unlimited people, and AI credits that never expire.",
   });
 }
 export const dynamic = "force-dynamic";
@@ -85,8 +85,8 @@ function compareGroups(t: (s: string, v?: Record<string, string | number>) => st
     {
       group: t("Templates and makers"),
       rows: [
-        [t("Lease builder for your state or country"), true, true, true, true],
-        [t("Invoice, rent receipt and inspection report makers, with your logo"), true, true, true, true],
+        [t("Lease builder for your state or country"), false, true, true, true],
+        [t("Invoice, rent receipt and inspection report makers, with your logo"), false, true, true, true],
         [t("Fillable document templates"), true, true, true, true],
       ],
     },
@@ -159,7 +159,7 @@ export default async function Pricing() {
           inLanguage: info.tag,
           url: `${siteUrl()}${lp("/pricing")}`,
           offers: [
-            { "@type": "Offer", name: t("Free"), price: "0", priceCurrency: "USD", description: t("No account needed") },
+            { "@type": "Offer", name: t("Free"), price: "0", priceCurrency: "USD", description: t("Free PDF tools and templates") },
             { "@type": "Offer", name: t("Day Pass"), price: (PRODUCTS.pass.cents / 100).toFixed(2), priceCurrency: "USD", description: t("24 hours · no subscription") },
             { "@type": "Offer", name: t("Pro"), price: (PRODUCTS.pro_month.cents / 100).toFixed(2), priceCurrency: "USD", description: t("Billed monthly · cancel anytime") },
             { "@type": "Offer", name: t("Team"), price: (PRODUCTS.team_month.cents / 100).toFixed(2), priceCurrency: "USD", description: t("Unlimited people") },
@@ -182,7 +182,7 @@ export default async function Pricing() {
           <span style={{ color: "var(--amber)" }}>{trial ? t("Try Pro free for {days} days.", { days: TRIAL_DAYS }) : t("Simple, fair pricing.")}</span>
         </h1>
         <p className="mk-sub" style={{ margin: "14px auto 0" }}>
-          {t("Start with free tools, makers and templates, no account needed. Go Pro for unlimited tasks, editing, e-signatures, your client portal and AI.")}
+          {t("Start with free tools and templates. Go Pro for the document makers, unlimited tasks, editing, e-signatures, your client portal and AI.")}
         </p>
       </section>
       <section className="mk-section" style={{ paddingTop: 0 }}>

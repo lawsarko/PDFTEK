@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { badRequest, body, clientIp, json, notFound, route } from "@/lib/http";
-import { currentOrGuest, rateLimit } from "@/lib/auth";
+import { currentUser, rateLimit } from "@/lib/auth";
+import { memberWorkspaceFor } from "@/lib/billing";
+import { PRODUCTS, TRIAL_DAYS, usd } from "@/lib/plans";
+import { HttpError } from "@/lib/http";
 import { createDocument } from "@/lib/documents";
 import { MAKER_BY_KIND, MAKER_CURRENCIES, type MakerKind } from "@/lib/makers";
 import { inspectionPdf, invoicePdf, rentReceiptPdf } from "@/lib/maker-pdf";
@@ -128,13 +131,22 @@ const Lease = z.object({
 
 const slugify = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 
-/** Makes a rent receipt, invoice or inspection report PDF. Public: no account needed. */
+/**
+ * Makes a lease, rent receipt, invoice or inspection report PDF. Anyone can fill in a maker on its
+ * public page; downloading or opening the PDF needs the free Pro trial, Pro, Team or a Day Pass.
+ */
 export const POST = route<P>(async (req, { params }) => {
   const kind = (await params).kind as MakerKind;
   const maker = MAKER_BY_KIND.get(kind);
   if (!maker) throw notFound("Unknown document type.");
   rateLimit(`maker:${clientIp(req)}`, 120, 3600_000);
-  const footer = `Made free with pdftek: ${appUrl(`/${maker.slug}`).replace(/^https?:\/\//, "")}`;
+  const user = await currentUser();
+  const workspaceId = user ? memberWorkspaceFor(user) : null;
+  if (!user || !workspaceId) {
+    const what = { "rent-receipt": "rent receipt", invoice: "invoice", inspection: "inspection report", lease: "lease" }[kind] ?? "document";
+    throw new HttpError(402, `Download your ${what} with the free Pro trial: ${TRIAL_DAYS} days free, then ${usd(PRODUCTS.pro_trial.cents)}/month, cancel anytime. A Day Pass, Pro or Team works too.`, "membership_required");
+  }
+  const footer = `Made with pdftek: ${appUrl(`/${maker.slug}`).replace(/^https?:\/\//, "")}`;
 
   let pdf: Buffer, name: string, save: boolean;
   if (kind === "rent-receipt") {
@@ -170,7 +182,6 @@ export const POST = route<P>(async (req, { params }) => {
   const file = `${name || maker.name}.pdf`;
 
   if (save) {
-    const { user, workspaceId } = await currentOrGuest(req);
     const doc = await createDocument({ workspaceId, userId: user.id, name: file, data: pdf, tags: [maker.name.replace(/ maker$/, "").toLowerCase()] });
     return json({ url: `/app/${workspaceId}?doc=${doc.id}` });
   }

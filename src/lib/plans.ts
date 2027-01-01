@@ -136,7 +136,7 @@ export const PRICING_FAQ: [string, string][] = [
   ["What does the Day Pass include?", `24 hours of Pro's tools: unlimited tasks, files up to ${PAID_LIMITS.maxFileMb} MB, Edit PDF, Read PDF, e-signatures and ready-made templates, plus 50 AI credits. Clients and the client portal need Pro or Team. It doesn't renew.`],
   [
     "Are the lease builder, invoice makers and document templates free?",
-    "Yes, on every plan and without an account. Build a lease for your state or country, make invoices, rent receipts and inspection reports with your logo, and fill in document templates, then download them. Sending them for e-signature uses your free monthly sends, a Day Pass or Pro.",
+    "The document templates are free on every plan, without an account. The lease builder and the invoice, rent receipt and inspection report makers are free to fill in and preview; downloading the PDF comes with the free Pro trial, a Day Pass, Pro or Team. Sending for e-signature uses your free monthly sends, a Day Pass or Pro.",
   ],
   [
     "Which plans include Clients and the client portal?",

@@ -112,7 +112,7 @@ const TEMPLATES: Group[] = [
     ],
   },
   {
-    title: "Free makers",
+    title: "Document makers",
     items: [
       { href: "/lease-agreement-generator", label: "Lease builder", sub: "For your state or country", icon: <I.sign size={15} />, tag: "New" },
       { href: "/rent-receipt-generator", label: "Rent receipt maker", sub: "One month or a whole year", icon: <I.file size={15} />, tag: "New" },

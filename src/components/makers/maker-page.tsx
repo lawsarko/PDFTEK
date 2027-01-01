@@ -23,7 +23,7 @@ export async function makerMetadata(kind: MakerKind): Promise<Metadata> {
   };
 }
 
-/** A free maker's page: the tool first, then how it works, tips and questions (readable by crawlers). */
+/** A maker's page: the tool first, then how it works, tips and questions (readable by crawlers). */
 export async function MakerPage({ kind }: { kind: MakerKind }) {
   const m = MAKER_BY_KIND.get(kind)!;
   const user = await currentUser();
@@ -92,7 +92,7 @@ export async function MakerPage({ kind }: { kind: MakerKind }) {
 
       <section className="nx-section">
         <div className="nx-eyebrow">{t("How it works")}</div>
-        <h2 className="nx-h2">{t("Three steps, no sign-up.")}</h2>
+        <h2 className="nx-h2">{t("Three steps to a finished PDF.")}</h2>
         <ol className="nx-steps">
           {m.steps.map((s, n) => (
             <li key={s.title}>
@@ -136,7 +136,7 @@ export async function MakerPage({ kind }: { kind: MakerKind }) {
       </section>
 
       <section className="nx-section">
-        <h2 className="nx-h2">{t("More free makers")}</h2>
+        <h2 className="nx-h2">{t("More document makers")}</h2>
         <div className="nx-lib-grid">
           {others.map((o) => (
             <Link key={o.slug} href={lp(`/${o.slug}`)} className="nx-lib-card compact">
