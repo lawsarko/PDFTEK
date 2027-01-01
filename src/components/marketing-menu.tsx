@@ -20,135 +20,52 @@ const FMT = (t: string, c: string) => (
   </span>
 );
 
-const CONVERT: Group[] = [
+/**
+ * "Free PDF Tools": everything here works on the free plan (Edit PDF with a free account, 3 documents
+ * a month). Paid tools live under Sign and Use AI so this heading stays true.
+ */
+const TOOLS: Group[] = [
   {
     title: "Convert to PDF",
     items: [
-      {
-        href: "/word-to-pdf",
-        label: "Word to PDF",
-        icon: FMT("DOC", "#2f6fd6"),
-      },
-      {
-        href: "/excel-to-pdf",
-        label: "Excel to PDF",
-        icon: FMT("XLS", "#2a8a4f"),
-      },
-      {
-        href: "/powerpoint-to-pdf",
-        label: "PowerPoint to PDF",
-        icon: FMT("PPT", "#d0642b"),
-      },
-      {
-        href: "/jpg-to-pdf",
-        label: "JPG to PDF",
-        icon: FMT("JPG", "#8a5cd6"),
-      },
-      {
-        href: "/tiff-to-pdf",
-        label: "TIFF to PDF",
-        icon: FMT("TIF", "#5c7cd6"),
-      },
-      {
-        href: "/scan-to-pdf",
-        label: "Scan to PDF",
-        sub: "Use your camera",
-        icon: <I.camera size={15} />,
-      },
+      { href: "/word-to-pdf", label: "Word to PDF", icon: FMT("DOC", "#2f6fd6") },
+      { href: "/excel-to-pdf", label: "Excel to PDF", icon: FMT("XLS", "#2a8a4f") },
+      { href: "/powerpoint-to-pdf", label: "PowerPoint to PDF", icon: FMT("PPT", "#d0642b") },
+      { href: "/jpg-to-pdf", label: "JPG to PDF", icon: FMT("JPG", "#8a5cd6") },
+      { href: "/tiff-to-pdf", label: "TIFF to PDF", icon: FMT("TIF", "#5c7cd6") },
+      { href: "/scan-to-pdf", label: "Scan to PDF", sub: "Use your camera", icon: <I.camera size={15} /> },
     ],
   },
   {
     title: "Convert from PDF",
     items: [
-      {
-        href: "/pdf-to-word",
-        label: "PDF to Word",
-        icon: FMT("DOC", "#2f6fd6"),
-      },
-      {
-        href: "/pdf-to-excel",
-        label: "PDF to Excel",
-        icon: FMT("XLS", "#2a8a4f"),
-      },
-      {
-        href: "/bank-statement-to-excel",
-        label: "Bank statement to Excel",
-        icon: FMT("XLS", "#2a8a4f"),
-      },
-      {
-        href: "/invoice-to-excel",
-        label: "Invoice to Excel",
-        icon: FMT("XLS", "#2a8a4f"),
-      },
-      {
-        href: "/bulk-pdf-converter",
-        label: "Bulk convert",
-        sub: "Many PDFs at once",
-        icon: <I.layers size={15} />,
-      },
-      {
-        href: "/pdf-to-powerpoint",
-        label: "PDF to PowerPoint",
-        icon: FMT("PPT", "#d0642b"),
-      },
-      {
-        href: "/pdf-to-jpg",
-        label: "PDF to JPG",
-        icon: FMT("JPG", "#8a5cd6"),
-      },
-      {
-        href: "/ocr-pdf",
-        label: "OCR",
-        sub: "Make scans searchable",
-        icon: <I.scan size={15} />,
-      },
+      { href: "/pdf-to-word", label: "PDF to Word", icon: FMT("DOC", "#2f6fd6") },
+      { href: "/pdf-to-excel", label: "PDF to Excel", icon: FMT("XLS", "#2a8a4f") },
+      { href: "/pdf-to-powerpoint", label: "PDF to PowerPoint", icon: FMT("PPT", "#d0642b") },
+      { href: "/pdf-to-jpg", label: "PDF to JPG", icon: FMT("JPG", "#8a5cd6") },
+      { href: "/ocr-pdf", label: "OCR", sub: "Make scans searchable", icon: <I.scan size={15} /> },
     ],
   },
-];
-
-const ORGANIZE: Group[] = [
   {
-    title: "Pages",
+    title: "Organize",
     items: [
       { href: "/merge-pdf", label: "Merge PDFs", icon: <I.merge size={15} /> },
       { href: "/split-pdf", label: "Split PDF", icon: <I.split size={15} /> },
-      {
-        href: "/organize-pdf",
-        label: "Organize pages",
-        sub: "Reorder, rotate, delete",
-        icon: <I.layers size={15} />,
-      },
+      { href: "/organize-pdf", label: "Organize pages", sub: "Reorder, rotate, delete", icon: <I.layers size={15} /> },
       { href: "/rotate-pdf", label: "Rotate", icon: <I.rotate size={15} /> },
+      { href: "/compress-pdf", label: "Compress", icon: <I.zoomOut size={15} /> },
+      { href: "/compare-pdf", label: "Compare", sub: "Redline two versions", icon: <I.compare size={15} /> },
     ],
   },
   {
-    title: "Finish",
+    title: "Edit and secure",
     items: [
-      {
-        href: "/compress-pdf",
-        label: "Compress",
-        icon: <I.zoomOut size={15} />,
-      },
+      { href: "/edit-pdf", label: "Edit PDF", sub: "Text and images, 3 free a month", icon: <I.edit size={15} /> },
+      { href: "/fill-pdf-form", label: "Fill a form", sub: "Type in it and sign", icon: <I.form size={15} /> },
       { href: "/watermark-pdf", label: "Watermark", icon: <I.drop size={15} /> },
-      {
-        href: "/add-page-numbers-to-pdf",
-        label: "Page numbers",
-        icon: <I.hash size={15} />,
-      },
-      {
-        href: "/compare-pdf",
-        label: "Compare",
-        sub: "Redline two versions",
-        icon: <I.compare size={15} />,
-      },
-    ],
-  },
-  {
-    title: "Secure",
-    items: [
+      { href: "/add-page-numbers-to-pdf", label: "Page numbers", icon: <I.hash size={15} /> },
       { href: "/protect-pdf", label: "Protect PDF", sub: "Add a password", icon: <I.lock size={15} /> },
       { href: "/unlock-pdf", label: "Unlock PDF", sub: "Remove a password", icon: <I.unlock size={15} /> },
-      { href: "/request-documents", label: "Request documents", sub: "Collect files with a protected link", icon: <I.inbox size={15} /> },
     ],
   },
 ];
@@ -181,6 +98,9 @@ const SOLUTIONS: Group[] = [
       { href: "/for/small-business", label: "Small businesses", sub: "New hires, contracts and invoices", icon: <span aria-hidden>🏢</span> },
     ],
   },
+];
+
+const TEMPLATES: Group[] = [
   {
     title: "Free templates",
     items: [
@@ -213,6 +133,14 @@ const AI: Group[] = [
       { href: "/compare-pdf", label: "Compare documents", sub: "Redline with an AI summary", icon: <I.compare size={15} /> },
     ],
   },
+  {
+    title: "Into Excel",
+    items: [
+      { href: "/bank-statement-to-excel", label: "Bank statement to Excel", sub: "1 free a month", icon: FMT("XLS", "#2a8a4f") },
+      { href: "/invoice-to-excel", label: "Invoice to Excel", sub: "Totals and line items", icon: FMT("XLS", "#2a8a4f") },
+      { href: "/bulk-pdf-converter", label: "Bulk convert", sub: "Many PDFs at once, Pro", icon: <I.layers size={15} /> },
+    ],
+  },
 ];
 
 type Entry = {
@@ -224,14 +152,14 @@ type Entry = {
   accent?: boolean;
   /** Wider menu columns (longer item names). */
   roomy?: boolean;
+  /** A link under the columns, e.g. to every tool. */
+  more?: { href: string; label: string };
 };
 const ENTRIES: Entry[] = [
+  { label: "Free PDF Tools", href: "/tools", groups: TOOLS, icon: <I.grid size={18} />, more: { href: "/tools", label: "See all PDF tools" } },
+  { label: "Sign", href: "/sign-pdf", groups: SIGN, icon: <I.sign size={18} />, roomy: true },
+  { label: "Templates", href: "/templates", groups: TEMPLATES, icon: <I.file size={18} />, roomy: true },
   { label: "Solutions", groups: SOLUTIONS, icon: <I.user size={18} />, roomy: true },
-  { label: "Convert", groups: CONVERT, icon: <I.convert size={18} /> },
-  { label: "Edit", href: "/edit-pdf", icon: <I.edit size={18} /> },
-  { label: "Fill form", href: "/fill-pdf-form", icon: <I.form size={18} /> },
-  { label: "Sign", groups: SIGN, icon: <I.sign size={18} />, roomy: true },
-  { label: "Organize", groups: ORGANIZE, icon: <I.layers size={18} /> },
   // "Use AI" opens the chat when clicked, and shows every AI tool (Translate PDF, Read PDF…) on hover.
   {
     label: "Use AI",
@@ -282,7 +210,7 @@ function Panel({ groups, onPick, roomy }: { groups: Group[]; onPick: () => void;
 }
 
 /**
- * Desktop: six entries, four with hover/click mega-menus. Mobile: one "Tools" sheet with every
+ * Desktop: five entries, each with a hover/click mega-menu. Mobile: one "Tools" sheet with every
  * section. Languages whose labels don't fit in the top bar get the menu button on desktop too.
  */
 export function MarketingMenu() {
@@ -370,6 +298,11 @@ export function MarketingMenu() {
               {open === e.label && (
                 <div className="mega" role="menu">
                   <Panel groups={e.groups} roomy={e.roomy} onPick={() => setOpen(null)} />
+                  {e.more && (
+                    <Link prefetch={false} href={lp(e.more.href)} className="mega-more" onClick={() => setOpen(null)}>
+                      {t(e.more.label)} →
+                    </Link>
+                  )}
                 </div>
               )}
             </div>
@@ -386,6 +319,11 @@ export function MarketingMenu() {
               {open === e.label && (
                 <div className="mega" role="menu">
                   <Panel groups={e.groups} roomy={e.roomy} onPick={() => setOpen(null)} />
+                  {e.more && (
+                    <Link prefetch={false} href={lp(e.more.href)} className="mega-more" onClick={() => setOpen(null)}>
+                      {t(e.more.label)} →
+                    </Link>
+                  )}
                 </div>
               )}
             </div>
@@ -416,7 +354,7 @@ export function MarketingMenu() {
                 </Link>
               ))}
             </div>
-            <Panel groups={[...SOLUTIONS, ...SIGN, ...AI, ...CONVERT, ...ORGANIZE]} onPick={() => setSheet(false)} />
+            <Panel groups={[...TOOLS, ...SIGN, ...TEMPLATES, ...AI, ...SOLUTIONS]} onPick={() => setSheet(false)} />
             <div className="row gap-16 wrap small" style={{ marginTop: 16 }}>
               <Link href={lp("/pricing")} onClick={() => setSheet(false)}>{t("Plans")}</Link>
               <Link href={lp("/help")} onClick={() => setSheet(false)}>{t("Help")}</Link>

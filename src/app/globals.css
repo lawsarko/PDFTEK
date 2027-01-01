@@ -1397,3 +1397,7 @@ body:has(.save-backdrop) .toasts { bottom: auto; top: calc(14px + env(safe-area-
 .price ul li { animation: price-in 0.25s ease both; }
 @keyframes price-in { from { opacity: 0; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .price ul li { animation: none; } }
+
+/* "See all PDF tools" under the Free PDF Tools menu. */
+.mega-more { display: block; margin: 10px 4px 0; padding: 12px 10px 4px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--amber); }
+.mega-more:hover { text-decoration: underline; text-underline-offset: 3px; }
