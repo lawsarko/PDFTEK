@@ -35,6 +35,7 @@ function compareGroups(t: (s: string, v?: Record<string, string | number>) => st
         [t("Tasks a day"), t("{a} ({b} with a free account)", { a: FREE_LIMITS.guest.tasksPerDay, b: FREE_LIMITS.free.tasksPerDay }), unlimited, unlimited, unlimited],
         [t("Max file size"), t("{a} MB ({b} MB with a free account)", { a: FREE_LIMITS.guest.maxFileMb, b: FREE_LIMITS.free.maxFileMb }), "100 MB", "100 MB", "100 MB"],
         [t("Files at once"), t("{a} ({b} with a free account)", { a: FREE_LIMITS.guest.maxFiles, b: FREE_LIMITS.free.maxFiles }), "50", "50", "50"],
+        [t("Private cloud storage for your documents"), t("Free account"), true, true, true],
         [t("AI credits included"), t("Buy as needed"), "50", t("400 / month"), t("1,500 / month")],
         [t("People"), t("Just you"), t("Up to {n}", { n: PRO_SEATS }), t("Up to {n}", { n: PRO_SEATS }), unlimited],
       ],

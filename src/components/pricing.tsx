@@ -82,6 +82,7 @@ export function PlanCards({
         t("Convert PDF to and from Word, Excel, PowerPoint and JPG"),
         t("Merge, split, compress, protect and OCR"),
         t("Free fillable document templates: leases, contracts, NDAs and more"),
+        t("Private cloud storage: you decide what to keep or delete"),
         t("{a} tasks a day, {b} with a free account", { a: FREE_LIMITS.guest.tasksPerDay, b: FREE_LIMITS.free.tasksPerDay }),
       ],
       more: [
