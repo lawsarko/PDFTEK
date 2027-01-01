@@ -1401,3 +1401,7 @@ body:has(.save-backdrop) .toasts { bottom: auto; top: calc(14px + env(safe-area-
 /* "See all PDF tools" under the Free PDF Tools menu. */
 .mega-more { display: block; margin: 10px 4px 0; padding: 12px 10px 4px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--amber); }
 .mega-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Longer languages on phones: Sign in moves into the menu (it is already there) so the main button reads in full. */
+@media (max-width: 760px) { html:not([lang^="en"]) .mk-nav-inner .btn-primary.btn-sm { max-width: 52vw; } }
+@media (max-width: 440px) { html:not([lang^="en"]) .mk-signin { display: none; } }

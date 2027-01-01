@@ -629,3 +629,6 @@ select.mkr-in option { background: var(--nx-ink-2); color: var(--nx-text); }
 }
 .nx-tpl-maker { border-color: rgba(255, 106, 43, .4) !important; }
 .nx-tpl-maker span { color: var(--nx-ember-2); }
+
+/* Short headings (makers, templates) may wrap their coloured line on narrow phones and in longer languages. */
+.nx-h1-sm em { white-space: normal; }

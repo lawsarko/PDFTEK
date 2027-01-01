@@ -5,13 +5,17 @@ import ZH_CN from "../../i18n/reviewed/zh-cn.json";
  * Human-reviewed translations, kept in the repository. They always win over the machine
  * translations stored in the database, and the background translator never touches them.
  *
- * Spanish (es): the public website (home, pricing, how it works, tools, every tool page, contact,
+ * Spanish (es): the public website (home, pricing, every tool page, templates, makers, the pages
+ * for landlords, freelancers, accountants and small businesses, the Help Center, contact,
  * sign-in/sign-up, terms and privacy), written as natural, neutral Spanish for readers in Spain,
  * Latin America and the US, addressing the reader as "tú".
  *
  * Simplified Chinese (zh-cn): the public website (home, plans, every tool page, templates, makers,
  * the pages for landlords, freelancers, accountants and small businesses, the Help Center, sign-in,
  * contact, terms and privacy), written for readers in mainland China and Singapore.
+ *
+ * Both also cover the main button and menu labels of the app, so the Help Center's steps match
+ * what people see on screen.
  */
 export const REVIEWED: Record<string, Record<string, string>> = {
   es: ES as Record<string, string>,
@@ -43,7 +47,7 @@ Glossary (use exactly these terms):
 - Settings → Billing: 设置 → 账单 · Members: 成员`,
   },
   es: {
-    version: 2,
+    version: 3,
     notes: `Write neutral international Spanish that reads naturally in Spain, Latin America and the US. Address the reader as "tú" (never "usted"), and avoid regionalisms. Prefer short, everyday wording over literal calques from English ("Se acabó volver a teclear cifras", not "No más reescribir cifras").
 Glossary (use exactly these terms):
 - upload / download: subir / descargar · file: archivo · tool: herramienta · sign up / sign in: registrarse / iniciar sesión
@@ -56,6 +60,10 @@ Glossary (use exactly these terms):
 - document request: solicitud de documentos · one-time code: código de un solo uso · hand off: pasar a / traspaso
 - bank statement: estado de cuenta (bancario) · transaction: movimiento · balance: saldo · invoice: factura · line item: concepto · receipt: recibo · spreadsheet: hoja de cálculo · workbook: libro
 - Settings → Billing: Configuración → Facturación · Members: Miembros
-- Phone: móvil · computer: computadora`,
+- Phone: móvil · computer: computadora
+- landlord / tenant: propietario / inquilino · lease: contrato de alquiler · rent: renta · deposit: depósito · lease builder: generador de contratos de alquiler · inspection report: informe de inspección
+- freelancer: freelancer · accountant: contador · bookkeeper: tenedor de libros · small business: pequeña empresa · engagement letter: carta de encargo · NDA: acuerdo de confidencialidad
+- template: plantilla · maker: generador · checklist: lista de documentos · signing link: enlace de firma · bulk send: envío masivo · Clients (feature): Clientes · client portal: portal de clientes
+- Use AI: Usar la IA · Free PDF Tools: Herramientas PDF gratis · Start free: Empieza gratis`,
   },
 };

@@ -39,10 +39,11 @@ const SITE_FILES = [
   "src/components/makers/brand.tsx",
   "src/components/makers/lease.tsx",
   "src/lib/contact.ts",
+  "src/lib/lease/places.ts",
 ];
 
 const ATTRS = new Set(["placeholder", "title", "aria-label", "alt", "label"]);
-const KEYS = new Set(["label", "sub", "title", "desc", "description", "hint", "drop", "lead", "body", "help", "note", "caption", "heading", "h1", "message", "tip", "question", "answer", "name", "purpose", "kicker", "emphasis", "metaLine", "docTitle", "signerLabel", "signedNote", "aiQuestion", "aiAnswer", "toastTitle", "toastNote", "navLabel", "wasText", "nowText"]);
+const KEYS = new Set(["label", "sub", "title", "desc", "description", "hint", "drop", "lead", "body", "help", "note", "caption", "heading", "h1", "message", "tip", "question", "answer", "name", "purpose", "kicker", "emphasis", "metaLine", "docTitle", "signerLabel", "signedNote", "aiQuestion", "aiAnswer", "toastTitle", "toastNote", "navLabel", "wasText", "nowText", "regionLabel"]);
 const CALLS = new Set(["toast", "confirm", "alert", "setError", "notifyPaywall", "t", "badRequest", "notFound", "forbidden", "unauthorized", "describe"]);
 const ARRAY_KEYS = new Set(["steps", "benefits", "faq", "tips", "sections", "rows"]);
 const SKIP_DIRS = new Set(["i18n"]);
