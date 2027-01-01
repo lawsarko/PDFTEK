@@ -76,7 +76,7 @@ export function PlanCards({
       key: "free",
       name: t("Free"),
       price: "$0",
-      note: t("Free account: {n} tasks a day, files kept", { n: FREE_LIMITS.free.tasksPerDay }),
+      note: t("Free account: {n} tasks a day", { n: FREE_LIMITS.free.tasksPerDay }),
       lead: t("Everyday PDF tools:"),
       features: [
         t("Convert PDF to and from Word, Excel, PowerPoint and JPG"),

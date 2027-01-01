@@ -108,7 +108,7 @@ export const PRICING_FAQ: [string, string][] = [
     "Should I get a Day Pass or the free trial?",
     "The free trial suits you if you'll use pdftek regularly: try Pro for a few days, then keep it or cancel before the trial ends. The Day Pass is for one-off jobs: pay once, no account, no subscription, nothing to cancel.",
   ],
-  ["Do I need an account?", `No. Every free tool works without signing up, and you can buy a Day Pass or credits without an account too. A free account gives you more: ${FREE_LIMITS.free.tasksPerDay} tasks a day, files up to ${FREE_LIMITS.free.maxFileMb} MB, your files kept, and each month ${FREE_MONTHLY.edits} documents to edit and ${FREE_MONTHLY.sends} to send for e-signature (sending needs a verified email).`],
+  ["Do I need an account?", `No. Every free tool works without signing up, and you can buy a Day Pass or credits without an account too. A free account gives you more: ${FREE_LIMITS.free.tasksPerDay} tasks a day, files up to ${FREE_LIMITS.free.maxFileMb} MB, a private library where you decide what to keep or delete, and each month ${FREE_MONTHLY.edits} documents to edit and ${FREE_MONTHLY.sends} to send for e-signature (sending needs a verified email).`],
   [
     "What counts as a task?",
     "One conversion or one tool run: converting a file, merging, splitting, compressing, protecting, unlocking, OCR, and so on. Opening and reading PDFs is free and unlimited.",
